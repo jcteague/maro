@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "outDir": "./dist"
+  },
+  "extends": "@maro/tsconfig/tsconfig.json",
+  "include": ["./src/**/*","./types/**/*"]
+}
