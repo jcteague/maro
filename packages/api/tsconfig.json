@@ -1,11 +1,13 @@
 {
-  "compilerOptions": {
-    "outDir": "./dist",
-    "baseUrl": ".",
-    "paths": {
-        "~/*": ["./src/*"]
-    }
-  },
-  "extends": "@maro/tsconfig/tsconfig.json",
-  "include": ["./src/**/*"]
+	"compilerOptions": {
+		"outDir": "./dist",
+		"baseUrl": ".",
+		"paths": {
+			"~/*": ["./src/*"]
+		},
+		"strict": true,
+		"strictNullChecks": true
+	},
+	"extends": "@maro/tsconfig/tsconfig.json",
+	"include": ["./src/**/*"]
 }

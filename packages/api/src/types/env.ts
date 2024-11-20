@@ -1,4 +1,5 @@
 export interface Env {
+  DB_TYPE: 'postgresql';
   PORT: number;
   LOG_LEVEL: string;
   FASTIFY_CLOSE_GRACE_DELAY: number;
