@@ -1,9 +1,14 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { CreateServiceBody } from '../schema/service-schema.js';
 
+type HandlerProps = {
+	Body: CreateServiceBody;
+	Reply: string;
+};
+
 export const createServiceHandler = async (
-	request: FastifyRequest<{ Body: CreateServiceBody }>,
-	reply: FastifyReply<{ Reply: string }>,
+	request: FastifyRequest<HandlerProps>,
+	reply: FastifyReply<HandlerProps>,
 ) => {
 	const log = request.log.child({ handler: 'createServiceHandler' });
 	log.info('Creating service');
@@ -11,5 +16,5 @@ export const createServiceHandler = async (
 	const repository = request.serviceRepository;
 	const id = await repository.createService(request.body);
 	log.trace(id, 'service id');
-	return reply.send(id);
+	return reply.code(201).send(id);
 };
