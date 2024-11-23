@@ -8,6 +8,7 @@
 		"build": "tsc",
 		"dev": "tsx watch src/server.ts --exclude **/*.test.ts",
 		"test": "vitest",
+		"migrate": "ley",
 		"db:generate": "drizzle-kit generate --config ./src/db/pg/drizzle.config.ts",
 		"db:migrate": "drizzle-kit migrate  --config ./src/db/pg/drizzle.config.ts",
 		"db:push": "drizzle-kit push  --config ./src/db/pg/drizzle.config.ts"
@@ -35,8 +36,10 @@
 	},
 	"devDependencies": {
 		"@maro/tsconfig": "workspace:^",
+		"@testcontainers/postgresql": "^10.14.0",
 		"@types/node": "^22.9.0",
 		"drizzle-kit": "^0.24.2",
+		"ley": "^0.8.1",
 		"tsx": "^4.19.2",
 		"vite-tsconfig-paths": "^5.1.3",
 		"vitest": "^2.1.4"

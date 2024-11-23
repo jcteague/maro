@@ -14,8 +14,6 @@ export default async function adminApp(server: FastifyInstance, opts: FastifyPlu
 
 	await server.register(fastifyAutoload, {
 		dir: path.join(import.meta.dirname, 'routes'),
-		ignoreFilter: path => path.includes('test'),
-
 		autoHooks: true,
 		cascadeHooks: true,
 		options: { ...opts },
