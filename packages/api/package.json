@@ -39,6 +39,7 @@
 		"@testcontainers/postgresql": "^10.14.0",
 		"@types/node": "^22.9.0",
 		"drizzle-kit": "^0.24.2",
+		"efate": "^1.5.1",
 		"ley": "^0.8.1",
 		"tsx": "^4.19.2",
 		"vite-tsconfig-paths": "^5.1.3",

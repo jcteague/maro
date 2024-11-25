@@ -4,7 +4,6 @@ import { schema, type Database } from '../schema.js';
 import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
 import { eq } from 'drizzle-orm';
 
-
 export class PgServiceRepository implements ServiceRepository {
 	private log: FastifyBaseLogger;
 	constructor(
@@ -22,6 +21,14 @@ export class PgServiceRepository implements ServiceRepository {
 	}
 	async createService(service: NewService): Promise<string> {
 		this.log.debug('Creating service');
+		// this.log.trace(this.db.)
+		console.log('service rpository: database connection details', {
+			host: this.server.config.DB_HOST,
+			port: this.server.config.DB_PORT,
+			username: this.server.config.DB_USER,
+			password: this.server.config.DB_PASSWORD,
+			database: this.server.config.DB_DATABASE_NAME,
+		});
 		const insertResponse = await this.db
 			.insert(schema.services)
 			.values(service)

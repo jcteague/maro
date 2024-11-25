@@ -43,6 +43,7 @@ export const schema = {
 
 export const serviceInsertSchema = createInsertSchema(services);
 
+
 export const serviceSelectSchema = createSelectSchema(services);
 export const resourceInsertSchema = createInsertSchema(resources);
 export const resourceSelectSchema = createSelectSchema(resources);

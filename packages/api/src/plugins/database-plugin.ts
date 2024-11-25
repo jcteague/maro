@@ -20,18 +20,24 @@ declare module 'fastify' {
 	}
 }
 
-const dbPlugin = fp(async (fastify, opts) => {
+const dbPlugin = fp((fastify, opts) => {
+	const logger = fastify.log;
+	logger.trace('Initializing db plugin');
 	if (!db) {
-		const {
-			db,
-			repositories: { serviceRespository, resourceRepository },
-		} = await connectDb(fastify);
+		const dbArtifacts = connectDb(fastify);
+		db = dbArtifacts.db;
+		serviceRespository = dbArtifacts.repositories.serviceRespository;
+		resourceRepository = dbArtifacts.repositories.resourceRepository;
 	}
+
 	fastify.decorate('db', db);
 	fastify.decorate('serviceRepository', serviceRespository);
-	fastify.decorate('resource', resourceRepository);
-	fastify.decorateRequest('serviceRepository', serviceRespository);
-	fastify.decorateRequest('resourceRepository', resourceRepository);
+	fastify.decorate('resourceRepository', resourceRepository);
+	fastify.addHook('onRequest', async request => {
+		request.serviceRepository = serviceRespository;
+		request.resourceRepository = resourceRepository;
+		request.db = db;
+	});
 });
 
 export default dbPlugin;

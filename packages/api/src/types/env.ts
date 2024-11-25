@@ -8,5 +8,5 @@ export interface Env {
   DB_PORT: number;
   DB_DATABASE_NAME: string;
   DB_USER: string;
-  DB_PASSWORD: string;
+  DB_PASS: string;
 }

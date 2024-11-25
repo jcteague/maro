@@ -7,12 +7,19 @@ import { schema } from '~/db/pg/schema.js';
 import { PgServiceRepository } from './repositories/service-repository.js';
 import { PgResourceRepository } from './repositories/resource-repository.js';
 
-export const connect = async (fastify: FastifyInstance) => {
+export const connect = (fastify: FastifyInstance) => {
+	console.log('database connection details', {
+		host: fastify.config.DB_HOST,
+		port: fastify.config.DB_PORT,
+		username: fastify.config.DB_USER,
+		password: fastify.config.DB_PASS,
+		database: fastify.config.DB_DATABASE_NAME,
+	});
 	const client: Sql = postgres({
 		host: fastify.config.DB_HOST,
 		port: fastify.config.DB_PORT,
 		username: fastify.config.DB_USER,
-		password: fastify.config.DB_PASSWORD,
+		password: fastify.config.DB_PASS,
 		database: fastify.config.DB_DATABASE_NAME,
 	});
 	const logger = new FastifyLogger(fastify.log);
