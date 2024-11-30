@@ -39,7 +39,6 @@ const app: FastifyInstance = Fastify({
 	},
 });
 export const buildApp = async () => {
-	console.log('env', process.env);
 	await app.register(fastifyEnv, { schema: envSchema, dotenv: true });
 	await app.register(sensible, { sharedSchemaId: 'HttpError' });
 	await app.register(fastifyAutoload, {

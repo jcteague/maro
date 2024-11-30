@@ -17,18 +17,13 @@ export class PgServiceRepository implements ServiceRepository {
 	}
 	async getService(id: string): Promise<Service | undefined> {
 		this.server.log.debug(`Getting service with id ${id}`);
-		return this.db.query.services.findFirst({ where: eq(schema.services.id, id) });
+		const service = await this.db.query.services.findFirst({ where: eq(schema.services.id, id) });
+		this.log.trace(service, 'service');
+		return service;
 	}
 	async createService(service: NewService): Promise<string> {
 		this.log.debug('Creating service');
-		// this.log.trace(this.db.)
-		console.log('service rpository: database connection details', {
-			host: this.server.config.DB_HOST,
-			port: this.server.config.DB_PORT,
-			username: this.server.config.DB_USER,
-			password: this.server.config.DB_PASSWORD,
-			database: this.server.config.DB_DATABASE_NAME,
-		});
+
 		const insertResponse = await this.db
 			.insert(schema.services)
 			.values(service)
@@ -36,8 +31,28 @@ export class PgServiceRepository implements ServiceRepository {
 		this.log.trace(insertResponse, 'insert response');
 		return insertResponse[0].id;
 	}
-	updateService(service: Service): Promise<Service> {
-		throw new Error('Method not implemented.');
+	async updateService(service: Service): Promise<Service | undefined> {
+		this.log.info('Updating service');
+		this.log.debug(service, 'service to update');
+		const { id, ...serviceData } = service;
+		try {
+			const updatedService = await this.db
+				.update(schema.services)
+				.set(serviceData)
+				.where(eq(schema.services.id, id))
+				.returning();
+			this.log.trace(updatedService, 'updated service');
+			console.log('*** service updated', updatedService);
+			if (updatedService.length === 0) {
+				this.log.error({ id }, 'Service not found');
+				return undefined;
+			}
+			this.log.trace(updatedService[0], 'updated service');
+			return updatedService[0];
+		} catch (error) {
+			console.log(error);
+			throw error;
+		}
 	}
 	deleteService(id: string): Promise<void> {
 		throw new Error('Method not implemented.');

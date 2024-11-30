@@ -1,11 +1,19 @@
-import type { FastifyInstance, FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { CreateServiceBody, createServiceSchema } from '../schema/service-schema.js';
-import { createServiceHandler } from '../handlers/ service-post-handler.js';
+import {
+	createServiceSchema,
+	getServiceSchena,
+	updateServiceSchema,
+} from '../schema/service-schema.js';
+import { createServiceHandler } from '../handlers/service/ service-post-handler.js';
+import { getServiceHandler } from '../handlers/service/service-get-handler.js';
+import { updateServiceHandler } from '../handlers/service/service-put-handler.js';
 
 const plugin: FastifyPluginAsync = async (app: FastifyInstance, opts) => {
 	const router = app.withTypeProvider<ZodTypeProvider>();
 	router.post('/service', { schema: createServiceSchema }, createServiceHandler);
+	router.get('/service/:id', { schema: getServiceSchena }, getServiceHandler);
+	router.put('/service', { schema: updateServiceSchema }, updateServiceHandler);
 };
 
 export default plugin;

@@ -14,19 +14,19 @@ describe('Service Post', () => {
 		console.log(response.body);
 		expect(response.statusCode).toBe(400);
 	});
+	it('Fails with incorrect body', {}, async () => {
+		const body = { urlPrefix: 'test' };
+		const response = await app.inject({ method: 'POST', url: '/service', body });
+		expect(response.statusCode).toBe(400);
+	});
 
 	it('Succeeds with correct body', {}, async () => {
-		// app = await buildApp();
-		console.log('env', {
-			DB_HOST: process.env.DB_HOST,
-			DB_PORT: process.env.DB_PORT,
-			DB_USER: process.env.DB_USER,
-			DB_PASS: process.env.DB_PASS,
-			DB_NAME: process.env.DB_DATABASE_NAME,
-		});
 		const body = NewServiceFixture.create();
-		console.log('service body', body);
-
+		const response = await app.inject({ method: 'POST', url: '/service', body });
+		expect(response.statusCode).toBe(201);
+	});
+	it('Succeeds without url prefix', {}, async () => {
+		const body = NewServiceFixture.create({ urlPrefix: undefined });
 		const response = await app.inject({ method: 'POST', url: '/service', body });
 		expect(response.statusCode).toBe(201);
 	});

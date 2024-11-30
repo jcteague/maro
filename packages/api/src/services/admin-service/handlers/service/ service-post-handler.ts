@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import type { CreateServiceBody } from '../schema/service-schema.js';
+import type { CreateServiceBody } from '../../schema/service-schema.js';
 
 type HandlerProps = {
 	Body: CreateServiceBody;
