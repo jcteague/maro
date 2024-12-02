@@ -1,0 +1,68 @@
+import type { FastifyInstance } from 'fastify';
+import type { Sql } from 'postgres';
+import postgres from 'postgres';
+import { inject } from 'vitest';
+import { buildApp } from '~/app.js';
+import type { Resource, Service } from '~/db/pg/index.js';
+import { NewServiceFixture, ResourceFixtureBuilder } from '~/test-config/fixtures.js';
+
+describe('Create Resource', () => {
+	let app: FastifyInstance;
+	let sql: Sql;
+	let service: Service;
+	let resourceFixture: Resource;
+	beforeAll(async () => {
+		app = await buildApp();
+		const dbUrl = inject('pgConnectionUri');
+		sql = postgres(dbUrl, { transform: postgres.camel });
+		service = (
+			await sql<Service[]>`insert into services ${sql(NewServiceFixture.create())} returning *`
+		)[0];
+	});
+	beforeEach(async () => {
+		await sql`Drop table if exists user_submissions`;
+		resourceFixture = ResourceFixtureBuilder({ resourceName: 'user', serviceId: service.id })
+			.withColumns([
+				{ name: 'name', schema: { type: 'string' } },
+				{ name: 'password', schema: { type: 'string' }, required: true },
+			])
+			.build();
+	});
+	afterAll(async () => {
+		await app.close();
+	});
+
+	it('should create the resource', async () => {
+		const response = await app.inject({
+			method: 'POST',
+			url: '/resource',
+			payload: resourceFixture,
+		});
+
+		expect(response.statusCode).toBe(201);
+		expect(response.body).toBeTypeOf('string');
+		const resource = await sql<Resource[]>`select * from resources where id = ${response.body}`;
+		expect(resource.length).toBe(1);
+	});
+	it('should throw an error if the service does not exist', async () => {
+		resourceFixture.serviceId = 'invalid-service-id';
+		const response = await app.inject({
+			method: 'POST',
+			url: '/resource',
+			payload: resourceFixture,
+		});
+
+		expect(response.statusCode).toBe(500);
+	});
+
+	it('should return 500 if submission table already exists', async () => {
+		await sql`create table user_submissions (id serial primary key)`;
+		const response = await app.inject({
+			method: 'POST',
+			url: '/resource',
+			payload: resourceFixture,
+		});
+
+		expect(response.statusCode).toBe(500);
+	});
+});

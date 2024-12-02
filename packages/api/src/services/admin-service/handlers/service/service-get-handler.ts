@@ -1,12 +1,11 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { Service } from '~/db/pg/index.js';
 
 type HandlerProps = {
 	Params: {
 		id: string;
 	};
-	Reply:{
-		
-	}
+	Reply: Service;
 };
 
 export const getServiceHandler = async (

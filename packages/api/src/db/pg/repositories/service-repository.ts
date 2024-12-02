@@ -1,6 +1,6 @@
 import type { ServiceRepository } from '~/types/repositories.js';
-import type { Service, NewService } from '../index.js';
-import { schema, type Database } from '../schema.js';
+import type { Service, NewService, Database } from '../index.js';
+import { schema } from '../schema.js';
 import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
 import { eq } from 'drizzle-orm';
 

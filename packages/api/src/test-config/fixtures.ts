@@ -1,7 +1,57 @@
 import { defineFixture } from 'efate';
-import type { NewService } from '~/db/pg/index.js';
+import type {
+	ColumnSchema,
+	NewResource,
+	Resource,
+	NewService,
+	ResourceColumn,
+	ColumnReference,
+} from '~/db/pg/index.js';
+import { Xid } from 'xid-ts';
 
 export const NewServiceFixture = defineFixture<NewService>(t => {
 	t.name.asString();
 	t.urlPrefix?.asString();
 });
+
+const ColumnFixture = defineFixture<ColumnSchema>(t => {
+	t.title?.asString();
+	t.type.asString;
+	t.required?.asBoolean();
+});
+
+const ColumnReferenceFixture = defineFixture<ColumnReference>(t => {
+	t.referenceType.asString();
+	t.routeName.asString();
+	t.resource.asString();
+	t.field.asString();
+});
+const ResourceColumnFixture = defineFixture<ResourceColumn>(t => {
+	t.name.asString();
+	t.required?.asBoolean();
+});
+export const NewResourceFixture = defineFixture<NewResource>(t => {
+	t.serviceId.as(() => new Xid().toString());
+	t.resourceName.asString();
+	t.title.asString();
+});
+export const ResourceFixture = defineFixture<Resource>(t => {
+	t.extends(NewResourceFixture);
+	t.id?.asString();
+});
+
+export const ResourceFixtureBuilder = (resource: Partial<NewResource>) => {
+	const columns = ResourceColumnFixture.create({ name: 'field', schema: { type: 'string' } });
+	const fixture = NewResourceFixture.create({ ...resource, columns: [columns] });
+
+	return {
+		withColumns(columns: Partial<ResourceColumn>[]) {
+			const columnFixtures = columns.map(column => ResourceColumnFixture.create(column));
+			fixture.columns = columnFixtures;
+			return this;
+		},
+		build(): Resource {
+			return fixture;
+		},
+	};
+};

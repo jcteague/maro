@@ -11,14 +11,14 @@ export default {
             CREATE TABLE IF NOT EXISTS "services" (
                 "id" public.xid PRIMARY KEY DEFAULT xid() NOT NULL,
                 "name" text NOT NULL,
-                "urlPrefix" text
+                "url_prefix" text
             );
         `;
 		await sql`
             CREATE TABLE IF NOT EXISTS "resources" (
                 "id" public.xid PRIMARY KEY DEFAULT xid() NOT NULL,
                 "title" text NOT NULL,
-                "resourceName" text NOT NULL,
+                "resource_name" text NOT NULL,
                 "columns" jsonb,
                 "service_id" public.xid
             );

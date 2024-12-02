@@ -1,6 +1,6 @@
 import fp from 'fastify-plugin';
 import connectDb from '~/db/db-connect.js';
-import type { Database } from '~/db/pg/schema.js';
+import type { Database } from '~/db/pg/index.js';
 import type { ResourceRepository, ServiceRepository } from '~/types/repositories.js';
 
 let db: Database;

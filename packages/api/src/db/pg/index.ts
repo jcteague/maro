@@ -1,5 +1,7 @@
 import z, { ZodObject } from 'zod';
-import type { resources, services } from './schema.js';
+import { resources, type schema, services } from './schema.js';
+import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
+import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 
 const referenceType = z.union([
 	z.literal('has_one'),
@@ -74,14 +76,26 @@ const columnReference = z.object({
 export const resourceColumnSchema = z.object({
 	name: z.string(),
 	required: z.boolean().optional(),
-	schema: columnSchema,
-	default: z.string().optional(),
 	references: columnReference.optional(),
+	default: z.string().optional(),
+	schema: columnSchema,
 });
 
-export type Service = typeof services.$inferSelect;
+export const serviceInsertSchema = createInsertSchema(services);
+
+export const serviceSelectSchema = createSelectSchema(services);
+export const resourceInsertSchema = createInsertSchema(resources, {
+	columns: z.array(resourceColumnSchema),
+});
+export const resourceSelectSchema = createSelectSchema(resources, {
+	columns: z.array(resourceColumnSchema),
+});
+
+export type Database = PostgresJsDatabase<typeof schema>;
+
+export type Service = z.infer<typeof serviceInsertSchema>;
 export type NewService = typeof services.$inferInsert;
-export type Resource = typeof resources.$inferSelect;
+export type Resource = z.infer<typeof resourceInsertSchema>;
 export type NewResource = typeof resources.$inferInsert;
 export type ServiceWithResources = Service & { resources: Resource[] };
 export type ColumnSchema = z.infer<typeof columnSchema>;

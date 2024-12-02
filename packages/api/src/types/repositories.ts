@@ -10,7 +10,7 @@ export interface ServiceRepository {
 export interface ResourceRepository {
 	getResources(): Promise<Resource[]>;
 	getResource(id: string): Promise<Resource | undefined>;
-	createResource(resource: NewResource): Promise<string>;
+	createResource(resource: NewResource): Promise<string | undefined>;
 	updateResource(resource: Resource): Promise<Resource | undefined>;
 	deleteResource(id: string): Promise<void>;
 }

@@ -1,5 +1,5 @@
 import z from 'zod';
-import { schema, serviceInsertSchema, serviceSelectSchema } from '~/db/pg/schema.js';
+import { schema } from '~/db/pg/schema.js';
 import {
 	errorSchema,
 	idParam,
@@ -7,7 +7,7 @@ import {
 	postResponseSchema,
 	putResponseSchema,
 } from './shared.js';
-import { b } from 'vitest/dist/chunks/suite.B2jumIFP.js';
+import { serviceInsertSchema, serviceSelectSchema } from '~/db/pg/index.js';
 
 const createServiceBody = serviceInsertSchema.omit({ id: true });
 

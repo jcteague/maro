@@ -12,7 +12,7 @@ describe('Put Service', () => {
 	beforeAll(async () => {
 		app = await buildApp();
 		const dbUrl = inject('pgConnectionUri');
-		sql = postgres(dbUrl);
+		sql = postgres(dbUrl, { transform: postgres.camel });
 	});
 	afterAll(async () => app.close());
 	it('should update the service', async () => {

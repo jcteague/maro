@@ -1,0 +1,48 @@
+import type { FastifyInstance } from 'fastify';
+import { buildApp } from '~/app.js';
+import postgres, { type Sql } from 'postgres';
+import { inject } from 'vitest';
+import {
+	NewResourceFixture,
+	NewServiceFixture,
+	ResourceFixtureBuilder,
+} from '~/test-config/fixtures.js';
+import { schema } from '~/db/pg/schema.js';
+
+describe('Get Resource', () => {
+	let app: FastifyInstance;
+	let sql: Sql;
+	let serviceId: string;
+	beforeAll(async () => {
+		app = await buildApp();
+		const dbUrl = inject('pgConnectionUri');
+		sql = postgres(dbUrl, { transform: postgres.camel });
+		const serviceInsert =
+			await sql`INSERT INTO services ${sql(NewServiceFixture.create())} RETURNING *`;
+		serviceId = serviceInsert[0].id;
+	});
+	it('should return 404 with no id', async () => {
+		const response = await app.inject({ method: 'GET', url: '/resource' });
+		expect(response.statusCode).toBe(404);
+	});
+	it('should return return 404 with invalid id', async () => {
+		const response = await app.inject({ method: 'GET', url: '/resource/missing-id' });
+		expect(response.statusCode).toBe(404);
+	});
+	it('should return 200 with valid id', async () => {
+		const resource = ResourceFixtureBuilder({ serviceId }).build();
+
+		const insert = await sql`INSERT INTO resources ${sql(resource)} RETURNING *`;
+		const url = `/resource/${insert[0].id}`;
+		console.log('*** url', url);
+
+		const response = await app.inject({
+			method: 'GET',
+			url,
+		});
+		expect(response.statusCode).toBe(200);
+	});
+});
+function NewServiceBuilder(arg0: { serviceId: string }) {
+	throw new Error('Function not implemented.');
+}

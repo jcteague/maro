@@ -5,11 +5,11 @@ import { inject } from 'vitest';
 
 let pgContainer: StartedPostgreSqlContainer;
 // beforeAll(async context => {});
-afterEach(async () => {
+afterAll(async () => {
 	const dbConfig = inject('pgConfig');
 	const connection = inject('pgConnectionUri');
 	const sql = postgres(connection);
 	const tables = ['services', 'resources'];
 	// console.log('*** setup: truncating tables', tables);
-	await Promise.all(tables.map(table => sql`TRUNCATE TABLE ${sql(table)} CASCADE`));
+	// await Promise.all(tables.map(table => sql`TRUNCATE TABLE ${sql(table)} CASCADE`));
 });
