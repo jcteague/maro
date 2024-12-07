@@ -1,21 +1,21 @@
-import type { FastifyInstance, FastifyPluginOptions } from 'fastify';
-import path from 'node:path';
-import fastifyAutoload from '@fastify/autoload';
-import { serializerCompiler, validatorCompiler, ZodTypeProvider } from 'fastify-type-provider-zod';
+import type { FastifyInstance, FastifyPluginOptions, RegisterOptions } from 'fastify';
+import type { ServiceWithResources } from '~/db/pg/index.js';
+import { generateServiceRoutes } from './routes/api-routes.js';
 
-export default async function adminApp(server: FastifyInstance, opts: FastifyPluginOptions) {
-	server.log.trace('Registering admin routes');
-	await server.register(fastifyAutoload, {
-		dir: path.join(import.meta.dirname, 'plugins'),
-		options: { ...opts },
-	});
+const generateServices = (app: FastifyInstance) => async (service: ServiceWithResources) => {
+	const opts: RegisterOptions = {};
+	if (service.urlPrefix) {
+		opts.prefix = `/${service.urlPrefix}`;
+	}
+	app.log.info(opts, 'service options');
 
-	await server.register(fastifyAutoload, {
-		dir: path.join(import.meta.dirname, 'routes'),
-		autoHooks: true,
-		cascadeHooks: true,
-		options: { ...opts },
-	});
+	return app.register(generateServiceRoutes(service), opts);
+};
 
-	console.log(server.printRoutes());
+export default async function apiApp(app: FastifyInstance, opts: FastifyPluginOptions) {
+	app.log.trace('Registering admin routes');
+	const services = await app.serviceRepository.getServicesWithResources();
+	app.log.trace(services, 'services');
+	await Promise.all(services.map(generateServices(app)));
+	// console.log(app.printRoutes());
 }

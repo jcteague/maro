@@ -1,5 +1,6 @@
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import ley from 'ley';
+import { runMigrations } from './shared.js';
 
 declare module 'vitest' {
 	export interface ProvidedContext {
@@ -18,8 +19,7 @@ let pgContainer: StartedPostgreSqlContainer;
 
 export default async function setup({ provide }) {
 	console.log('*** setup');
-	console.log('setup -- before all');
-	global.hello = 'world';
+
 	console.log('setup: setting up postgres container');
 	pgContainer = await new PostgreSqlContainer().start();
 	console.log('setup: container started');
@@ -29,6 +29,7 @@ export default async function setup({ provide }) {
 	process.env.DB_PASS = pgContainer.getPassword();
 	process.env.DB_NAME = pgContainer.getDatabase();
 	process.env.DB_DATABASE_NAME = 'test';
+	process.env.LOG_LEVEL = 'info';
 	console.log('connection string', pgContainer.getConnectionUri());
 
 	console.log('setup: migrating');
@@ -40,14 +41,9 @@ export default async function setup({ provide }) {
 		database: 'test',
 	};
 
-	const migrationConfig = {
-		config,
-		dir: 'migrations',
-	};
-	console.log('migration config', migrationConfig);
-	await ley.up(migrationConfig);
-	console.log('setup: migration done');
-
 	provide('pgConfig', config);
 	provide('pgConnectionUri', pgContainer.getConnectionUri());
+	return function teardown() {
+		console.log('*** teardown');
+	};
 }

@@ -51,11 +51,11 @@ export class PgResourceRepository implements ResourceRepository {
 			this.log.error({ resource }, 'Submission table already exists');
 			throw new Error('Submission table already exists');
 		}
-
+        
 		return this.db.transaction<string>(async tx => {
 			this.log.trace('creating resource');
 			try {
-				const insert = await tx
+				const [insertedResource] = await tx
 					.insert(schema.resources)
 					.values(resource)
 					.returning({ id: schema.resources.id })
@@ -69,7 +69,7 @@ export class PgResourceRepository implements ResourceRepository {
                     );
                 `;
 				await tx.execute(sql.raw(createTableStmt));
-				return insert[0].id;
+				return insertedResource.id;
 			} catch (error) {
 				this.log.error(error, 'error creating resource');
 				await tx.rollback();
@@ -102,9 +102,8 @@ export class PgResourceRepository implements ResourceRepository {
 			.where(eq(schema.resources.id, id))
 			.returning()
 			.execute();
-		this.log.trace(updatedResource, 'updated resource');
+		this.log.trace(updatedResource, 'resource update response');
 
-		this.log.trace(updatedResource[0], 'updated resource');
 		return updatedResource?.[0];
 	}
 	async deleteResource(id: string): Promise<void> {

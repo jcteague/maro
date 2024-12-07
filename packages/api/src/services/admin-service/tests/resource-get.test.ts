@@ -8,18 +8,26 @@ import {
 	ResourceFixtureBuilder,
 } from '~/test-config/fixtures.js';
 import { schema } from '~/db/pg/schema.js';
+import { truncateTables } from '~/test-config/shared.js';
 
 describe('Get Resource', () => {
 	let app: FastifyInstance;
 	let sql: Sql;
 	let serviceId: string;
-	beforeAll(async () => {
-		app = await buildApp();
-		const dbUrl = inject('pgConnectionUri');
-		sql = postgres(dbUrl, { transform: postgres.camel });
+	beforeAll(async context => {
+		console.log('*** get resource test: dbName', process.env.DB_DATABASE_NAME);
+
+		const dbConfig = inject('pgConfig');
+		dbConfig.database = process.env.DB_DATABASE_NAME;
+		sql = postgres({ ...dbConfig, transform: postgres.camel });
 		const serviceInsert =
 			await sql`INSERT INTO services ${sql(NewServiceFixture.create())} RETURNING *`;
 		serviceId = serviceInsert[0].id;
+		app = await buildApp();
+	});
+	afterAll(async () => {
+		await sql.end();
+		await app.close();
 	});
 	it('should return 404 with no id', async () => {
 		const response = await app.inject({ method: 'GET', url: '/resource' });
@@ -34,7 +42,6 @@ describe('Get Resource', () => {
 
 		const insert = await sql`INSERT INTO resources ${sql(resource)} RETURNING *`;
 		const url = `/resource/${insert[0].id}`;
-		console.log('*** url', url);
 
 		const response = await app.inject({
 			method: 'GET',
@@ -43,6 +50,3 @@ describe('Get Resource', () => {
 		expect(response.statusCode).toBe(200);
 	});
 });
-function NewServiceBuilder(arg0: { serviceId: string }) {
-	throw new Error('Function not implemented.');
-}

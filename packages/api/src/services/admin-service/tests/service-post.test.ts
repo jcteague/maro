@@ -2,11 +2,21 @@ import { buildApp } from '~/app.js';
 import { NewServiceFixture } from '~/test-config/fixtures.js';
 import { inject } from 'vitest';
 import type { FastifyInstance } from 'fastify';
+import { truncateTables } from '~/test-config/shared.js';
+import postgres, { type Sql } from 'postgres';
 
 describe('Service Post', () => {
 	let app: FastifyInstance;
+	let sql: Sql;
 	beforeAll(async () => {
+		const dbConfig = inject('pgConfig');
+		dbConfig.database = process.env.DB_DATABASE_NAME;
+		sql = postgres({ ...dbConfig, transform: postgres.camel });
 		app = await buildApp();
+	});
+	afterAll(async () => {
+		await sql.end();
+		await app.close();
 	});
 	it('Fails with no body', {}, async () => {
 		// app = await buildApp();

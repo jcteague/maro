@@ -6,6 +6,7 @@ import fastifyAutoload from '@fastify/autoload';
 import { envSchema } from './env.js';
 import path from 'node:path';
 import adminApp from './services/admin-service/app.js';
+import apiApp from './services/api-service/app.js';
 
 /**
  * Do not use NODE_ENV to determine what logger (or any env related feature) to use
@@ -15,7 +16,7 @@ function getLoggerOptions() {
 	// Only if the program is running in an interactive terminal
 	if (process.stdout.isTTY) {
 		return {
-			level: 'trace',
+			level: process.env.LOG_LEVEL ?? 'info',
 			transport: {
 				target: 'pino-pretty',
 				options: {
@@ -45,6 +46,7 @@ export const buildApp = async () => {
 		dir: path.join(import.meta.dirname, 'plugins'),
 	});
 	await app.register(fp(adminApp));
+	await app.register(fp(apiApp));
 	app.get('/', async (request, reply) => {
 		return { hello: 'world' };
 	});

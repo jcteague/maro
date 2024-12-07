@@ -4,17 +4,22 @@ import postgres, { type Sql } from 'postgres';
 import { inject } from 'vitest';
 import { NewServiceFixture } from '~/test-config/fixtures.js';
 import type { Service } from '~/db/pg/index.js';
+import { truncateTables } from '~/test-config/shared.js';
 
 describe('Put Service', () => {
 	let app: FastifyInstance;
 	let sql: Sql;
 	let service: Service;
 	beforeAll(async () => {
+		const dbConfig = inject('pgConfig');
+		dbConfig.database = process.env.DB_DATABASE_NAME;
+		sql = postgres({ ...dbConfig, transform: postgres.camel });
 		app = await buildApp();
-		const dbUrl = inject('pgConnectionUri');
-		sql = postgres(dbUrl, { transform: postgres.camel });
 	});
-	afterAll(async () => app.close());
+	afterAll(async () => {
+		await sql.end();
+		await app.close();
+	});
 	it('should update the service', async () => {
 		const serviceInsert =
 			await sql`INSERT INTO services ${sql(NewServiceFixture.create())} RETURNING *`;

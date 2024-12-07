@@ -3,14 +3,20 @@ import { buildApp } from '~/app.js';
 import postgres, { type Sql } from 'postgres';
 import { inject } from 'vitest';
 import { NewServiceFixture } from '~/test-config/fixtures.js';
+import { truncateTables } from '~/test-config/shared.js';
 
 describe('Get Service', () => {
 	let app: FastifyInstance;
 	let sql: Sql;
 	beforeAll(async () => {
+		const dbConfig = inject('pgConfig');
+		dbConfig.database = process.env.DB_DATABASE_NAME;
+		sql = postgres({ ...dbConfig, transform: postgres.camel });
 		app = await buildApp();
-		const dbUrl = inject('pgConnectionUri');
-		sql = postgres(dbUrl, { transform: postgres.camel });
+	});
+	afterAll(async () => {
+		await sql.end();
+		await app.close();
 	});
 
 	it('should return 200 with valid id', async () => {
@@ -34,6 +40,4 @@ describe('Get Service', () => {
 		const response = await app.inject({ method: 'GET', url: '/service/missing-id' });
 		expect(response.statusCode).toBe(404);
 	});
-
-
 });

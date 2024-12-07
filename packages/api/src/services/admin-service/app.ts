@@ -19,5 +19,5 @@ export default async function adminApp(server: FastifyInstance, opts: FastifyPlu
 		options: { ...opts },
 	});
 
-	console.log(server.printRoutes());
+	// console.log(server.printRoutes());q
 }

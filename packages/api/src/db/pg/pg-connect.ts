@@ -8,21 +8,17 @@ import { PgServiceRepository } from './repositories/service-repository.js';
 import { PgResourceRepository } from './repositories/resource-repository.js';
 
 export const connect = (fastify: FastifyInstance) => {
-	console.log('database connection details', {
-		host: fastify.config.DB_HOST,
-		port: fastify.config.DB_PORT,
-		username: fastify.config.DB_USER,
-		password: fastify.config.DB_PASS,
-		database: fastify.config.DB_DATABASE_NAME,
-	});
-	const client: Sql = postgres({
-		host: fastify.config.DB_HOST,
-		port: fastify.config.DB_PORT,
-		username: fastify.config.DB_USER,
-		password: fastify.config.DB_PASS,
-		database: fastify.config.DB_DATABASE_NAME,
-	});
 	const logger = new FastifyLogger(fastify.log);
+	const databaseConfig = {
+		host: fastify.config.DB_HOST,
+		port: fastify.config.DB_PORT,
+		username: fastify.config.DB_USER,
+		password: fastify.config.DB_PASS,
+		database: fastify.config.DB_DATABASE_NAME,
+	};
+	console.log('*** databaseConfig', databaseConfig);
+	const client: Sql = postgres(databaseConfig);
+
 	fastify.addHook('onClose', async () => client.end());
 	const db = drizzle(client, { schema, logger });
 	const serviceRespository = new PgServiceRepository(db, fastify);

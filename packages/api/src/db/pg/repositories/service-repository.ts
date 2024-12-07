@@ -1,5 +1,5 @@
 import type { ServiceRepository } from '~/types/repositories.js';
-import type { Service, NewService, Database } from '../index.js';
+import type { Service, NewService, Database, ServiceWithResources } from '../index.js';
 import { schema } from '../schema.js';
 import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
 import { eq } from 'drizzle-orm';
@@ -11,6 +11,9 @@ export class PgServiceRepository implements ServiceRepository {
 		private server: FastifyInstance,
 	) {
 		this.log = server.log.child({ module: 'service-repository' });
+	}
+	getServicesWithResources(): Promise<ServiceWithResources[]> {
+		return this.db.query.services.findMany({ with: { resources: true } });
 	}
 	getServices(): Promise<Service[]> {
 		throw new Error('Method not implemented.');

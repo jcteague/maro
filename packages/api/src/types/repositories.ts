@@ -1,6 +1,13 @@
-import type { NewResource, NewService, Resource, Service } from '~/db/pg/index.js';
+import type {
+	NewResource,
+	NewService,
+	Resource,
+	Service,
+	ServiceWithResources,
+} from '~/db/pg/index.js';
 
 export interface ServiceRepository {
+	getServicesWithResources(): Promise<ServiceWithResources[]>;
 	getServices(): Promise<Service[]>;
 	getService(id: string): Promise<Service | undefined>;
 	createService(service: NewService): Promise<string>;

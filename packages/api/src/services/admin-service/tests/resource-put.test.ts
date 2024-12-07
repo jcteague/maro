@@ -9,6 +9,7 @@ import {
 	ResourceFixtureBuilder,
 } from '~/test-config/fixtures.js';
 import type { Resource, Service } from '~/db/pg/index.js';
+import { truncateTables } from '~/test-config/shared.js';
 
 describe('Put Resource', () => {
 	let app: FastifyInstance;
@@ -17,19 +18,22 @@ describe('Put Resource', () => {
 	let resource: Resource;
 
 	beforeAll(async () => {
-		app = await buildApp();
-		const dbUrl = inject('pgConnectionUri');
-		sql = postgres(dbUrl, { transform: postgres.camel });
+		const dbConfig = inject('pgConfig');
+		dbConfig.database = process.env.DB_DATABASE_NAME;
+		sql = postgres({ ...dbConfig, transform: postgres.camel });
 		service = (
 			await sql<Service[]>`insert into services ${sql(NewServiceFixture.create())} returning *`
 		)[0];
+		app = await buildApp();
 	});
-	afterAll(async () => app.close());
+	afterAll(async () => {
+		await sql.end();
+		await app.close();
+	});
 	it('should update the service', async () => {
 		const resourceFixture = ResourceFixtureBuilder({ serviceId: service.id })
 			.withColumns([{ name: 'field', schema: { type: 'string' } }])
 			.build();
-		console.log('*** resourceFixture', resourceFixture);
 		const resource = (
 			await sql<Resource[]>`INSERT INTO resources ${sql(resourceFixture)} RETURNING *`
 		)[0];
