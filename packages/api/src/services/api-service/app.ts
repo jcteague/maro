@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyPluginOptions, RegisterOptions } from 'fastify';
+
 import type { ServiceWithResources } from '~/db/pg/index.js';
 import { generateServiceRoutes } from './routes/api-routes.js';
 
@@ -17,5 +18,5 @@ export default async function apiApp(app: FastifyInstance, opts: FastifyPluginOp
 	const services = await app.serviceRepository.getServicesWithResources();
 	app.log.trace(services, 'services');
 	await Promise.all(services.map(generateServices(app)));
-	// console.log(app.printRoutes());
+	console.log(app.printRoutes());
 }

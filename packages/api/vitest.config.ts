@@ -8,12 +8,12 @@ export default defineConfig({
 		deps: {
 			inline: ['@fastify/autoload'],
 		},
-		poolOptions: {
-			threads: {
-				maxThreads: 1,
-				singleThread: true,
-			},
-		},
+		// poolOptions: {
+		// 	threads: {
+		// 		maxThreads: 1,
+		// 		singleThread: true,
+		// 	},
+		// },
 		globalSetup: './src/test-config/global-setup.ts',
 		setupFiles: ['./src/test-config/test-setup.ts'],
 	},

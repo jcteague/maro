@@ -12,6 +12,14 @@ const xid = customType<{ data: string; notNull: true; default: true }>({
 
 export const primaryKeyField = () => xid('id').primaryKey().default(sql`xid()`);
 
+export const submissionTableColumns = {
+	id: primaryKeyField(),
+	data: jsonb('data').notNull(),
+	metadata: jsonb('metadata'),
+	createdAt: timestamp('created_at').notNull().default(sql`current_timestamp`),
+	updatedAt: timestamp('updated_at').notNull().default(sql`current_timestamp`),
+};
+
 export const services = pgTable('services', {
 	id: primaryKeyField(),
 	name: text('name').notNull(),

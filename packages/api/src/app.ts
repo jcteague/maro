@@ -45,10 +45,8 @@ export const buildApp = async () => {
 	await app.register(fastifyAutoload, {
 		dir: path.join(import.meta.dirname, 'plugins'),
 	});
-	await app.register(fp(adminApp));
 	await app.register(fp(apiApp));
-	app.get('/', async (request, reply) => {
-		return { hello: 'world' };
-	});
+	await app.register(fp(adminApp));
+
 	return app;
 };

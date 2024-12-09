@@ -22,6 +22,7 @@ afterAll(async context => {
 	const dbConfig = inject('pgConfig');
 	const connection = inject('pgConnectionUri');
 	const sql = postgres(connection);
+
 	await sql`DROP DATABASE ${sql(context.dbName)}`.simple();
 	const tables = ['services', 'resources'];
 	// console.log('*** setup: truncating tables', sql);

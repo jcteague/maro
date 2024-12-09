@@ -29,7 +29,7 @@ export default async function setup({ provide }) {
 	process.env.DB_PASS = pgContainer.getPassword();
 	process.env.DB_NAME = pgContainer.getDatabase();
 	process.env.DB_DATABASE_NAME = 'test';
-	process.env.LOG_LEVEL = 'info';
+	process.env.LOG_LEVEL = 'trace';
 	console.log('connection string', pgContainer.getConnectionUri());
 
 	console.log('setup: migrating');

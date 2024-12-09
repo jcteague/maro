@@ -1,5 +1,5 @@
 import z, { ZodObject } from 'zod';
-import { resources, type schema, services } from './schema.js';
+import { resources, type schema, services, submissionTableColumns } from './schema.js';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 
@@ -101,3 +101,5 @@ export type ServiceWithResources = Service & { resources: Resource[] };
 export type ColumnSchema = z.infer<typeof columnSchema>;
 export type ColumnReference = z.infer<typeof columnReference>;
 export type ResourceColumn = z.infer<typeof resourceColumnSchema>;
+
+export type SubmissionTableColumns = typeof submissionTableColumns;

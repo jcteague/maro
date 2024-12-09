@@ -51,7 +51,7 @@ export class PgResourceRepository implements ResourceRepository {
 			this.log.error({ resource }, 'Submission table already exists');
 			throw new Error('Submission table already exists');
 		}
-        
+
 		return this.db.transaction<string>(async tx => {
 			this.log.trace('creating resource');
 			try {
@@ -64,6 +64,8 @@ export class PgResourceRepository implements ResourceRepository {
 				const createTableStmt = `
                     CREATE TABLE ${resourceSubmissionTableName(resource as Resource)} (
                         "id" public.xid PRIMARY KEY DEFAULT xid() NOT NULL,
+                        data JSONB,
+                        metadata JSONB,
                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                     );

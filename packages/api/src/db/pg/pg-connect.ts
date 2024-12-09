@@ -16,7 +16,6 @@ export const connect = (fastify: FastifyInstance) => {
 		password: fastify.config.DB_PASS,
 		database: fastify.config.DB_DATABASE_NAME,
 	};
-	console.log('*** databaseConfig', databaseConfig);
 	const client: Sql = postgres(databaseConfig);
 
 	fastify.addHook('onClose', async () => client.end());
