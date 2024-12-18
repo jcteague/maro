@@ -65,6 +65,14 @@ export const submissionPutSchema = (resource: Resource) => {
 		},
 	};
 };
+export const submissionDeleteSchema = {
+	params: submissionByIdParamSchema,
+	response: {
+		204: { type: 'string' },
+		'4xx': errorSchema,
+		'5xx': errorSchema,
+	},
+};
 
 export const submissionBodySchema = (resource: Resource) => {
 	return buildSubmissionSchema(resource);

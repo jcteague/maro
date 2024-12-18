@@ -18,7 +18,7 @@ export const ErrorCodes = {
 	SERVER_ERROR: 500,
 } as const;
 export type RepositoryErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];
-export type RepositoryResponse<T> = 
+export type RepositoryResponse<T> =
 	| { success: true; data: T; errorCode?: never }
 	| { success: false; errorCode: RepositoryErrorCode; data?: never };
 const successResponse = <T>(data: T): RepositoryResponse<T> => ({
@@ -98,6 +98,19 @@ class ApiRepository {
 		this.logger.trace(submissions, 'submission list data');
 
 		return successResponse(submissions);
+	}
+	async deleteSubmission(id: string): SubmissionRepositoryResponse<{ id: string }> {
+		this.logger.debug('Deleting submission');
+		const columns = getTableColumns(this.tableSchema);
+		const [deleted] = (await this.db
+			.delete(this.tableSchema)
+			.where(eq(columns.id, id))
+			.returning({ id: columns.id })) as unknown as { id: string }[];
+		this.logger.trace(deleted, 'delete response');
+		if (!deleted) {
+			return errorResponse(ErrorCodes.NOT_FOUND);
+		}
+		return successResponse(deleted);
 	}
 }
 export default ApiRepository;

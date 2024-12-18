@@ -3,6 +3,7 @@ import type { ServiceWithResources } from '~/db/pg/index.js';
 import ApiRepository from '~/db/pg/repositories/api-repository.js';
 import pluralize from 'pluralize';
 import {
+	submissionDeleteSchema,
 	submissionGetByIdSchema,
 	submissionListSchema,
 	submissionPostSchema,
@@ -12,6 +13,7 @@ import { submissionGetHandler } from '../handlers/submission-get-handler.js';
 import { submissionPostHandler } from '../handlers/submission-post-handler.js';
 import { submissionPutHandler } from '../handlers/submission-put-handler.js';
 import { submissionListHandler } from '../handlers/submission-list-handler.js';
+import { submissionDeleteHandler } from '../handlers/submission-delete-handler.js';
 
 export const generateServiceRoutes =
 	(service: ServiceWithResources) => async (app: FastifyInstance, opts: FastifyPluginOptions) => {
@@ -40,6 +42,11 @@ export const generateServiceRoutes =
 				`/${resourceName}`,
 				{ schema: submissionPutSchema(resource) },
 				submissionPutHandler(service, resource),
+			);
+			app.delete(
+				`/${resourceName}/:id`,
+				{ schema: submissionDeleteSchema },
+				submissionDeleteHandler(service, resource),
 			);
 		}
 	};
