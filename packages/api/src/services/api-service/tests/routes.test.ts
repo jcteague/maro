@@ -47,5 +47,8 @@ describe('api routes', () => {
 		expect(
 			app.hasRoute({ url: `/${urlPrefix}/${pluralize(resourceName)}`, method: 'GET' }),
 		).toBeTruthy();
+		expect(
+			app.hasRoute({ method: 'DELETE', url: `/${urlPrefix}/${resourceName}/:id` }),
+		).toBeTruthy();
 	});
 });

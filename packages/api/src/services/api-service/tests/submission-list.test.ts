@@ -48,6 +48,7 @@ describe('api submission list', async () => {
 		expect(response.statusCode).toBe(200);
 		expect(response.json().length).toBe(2);
 	});
+
 	it('should return empty array if there are no submissions that match', async () => {
 		const listEndpont = pluralize(resource2.resourceName.toLocaleLowerCase());
 		const response = await app.inject({
