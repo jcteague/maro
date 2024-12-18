@@ -1,5 +1,4 @@
-import type { Resource, ResourceColumn } from "~/db/pg/index.js";
-
+import type { Resource, ResourceColumn } from '~/db/pg/index.js';
 
 const errorSchema = {
 	type: 'object',
@@ -12,7 +11,7 @@ const errorSchema = {
 	required: ['statusCode'],
 };
 
-export const resourceByIdParamSchema = {
+export const submissionByIdParamSchema = {
 	type: 'object',
 	properties: {
 		id: { type: 'string' },
@@ -21,19 +20,31 @@ export const resourceByIdParamSchema = {
 };
 export const resourceListParamsSchema = {};
 
-export const resourceGetByIdSchema = (resource: Resource) => {
+export const submissionGetByIdSchema = (resource: Resource) => {
 	return {
-		params: resourceByIdParamSchema,
+		params: submissionByIdParamSchema,
 		response: {
-			200: resourceResponseSchema(resource),
+			200: submissionResponseSchema(resource),
 			'4xx': errorSchema,
 			'5xx': errorSchema,
 		},
 	};
 };
-export const resourcePostSchema = (resource: Resource) => {
+export const submissionListSchema = (resource: Resource) => {
 	return {
-		body: resourceBodySchema(resource),
+		response: {
+			200: {
+				type: 'array',
+				items: submissionResponseSchema(resource),
+			},
+			'4xx': errorSchema,
+			'5xx': errorSchema,
+		},
+	};
+};
+export const submissionPostSchema = (resource: Resource) => {
+	return {
+		body: submissionBodySchema(resource),
 		response: {
 			201: { type: 'string' },
 			'4xx': errorSchema,
@@ -41,17 +52,30 @@ export const resourcePostSchema = (resource: Resource) => {
 		},
 	};
 };
+export const submissionPutSchema = (resource: Resource) => {
+	const bodySchema = submissionBodySchema(resource);
+	bodySchema.properties.id = { type: 'string' };
 
-export const resourceBodySchema = (resource: Resource) => {
-	return buildResourceSchema(resource);
+	return {
+		body: bodySchema,
+		response: {
+			200: submissionResponseSchema(resource),
+			'4xx': errorSchema,
+			'5xx': errorSchema,
+		},
+	};
 };
 
-const buildResourceSchema = (resource: Resource) => {
+export const submissionBodySchema = (resource: Resource) => {
+	return buildSubmissionSchema(resource);
+};
+
+const buildSubmissionSchema = (resource: Resource) => {
 	const schema = {
 		$id: `${resource.resourceName}`,
 		type: 'object',
 		properties: {
-			...resourceColumnSchema(resource.columns),
+			...submissionColumnSchema(resource.columns),
 		},
 		additionalProperties: false,
 		required: resource.columns.filter(column => column.required).map(column => column.name),
@@ -59,9 +83,7 @@ const buildResourceSchema = (resource: Resource) => {
 	return schema;
 };
 
-
-
-export const resourceResponseSchema = (resource: Resource) => {
+export const submissionResponseSchema = (resource: Resource) => {
 	return {
 		type: 'object',
 		properties: {
@@ -71,7 +93,7 @@ export const resourceResponseSchema = (resource: Resource) => {
 					id: { type: 'string' },
 					dateCreated: { type: 'string', format: 'date-time' },
 					dateUpdated: { type: 'string', format: 'date-time' },
-					...resourceColumnSchema(resource.columns),
+					...submissionColumnSchema(resource.columns),
 				},
 			},
 			metadata: {
@@ -81,7 +103,7 @@ export const resourceResponseSchema = (resource: Resource) => {
 	};
 };
 
-const resourceColumnSchema = (columns: ResourceColumn[]) => {
+const submissionColumnSchema = (columns: ResourceColumn[]) => {
 	// biome-ignore lint/suspicious/noExplicitAny: <explanation>
 	return columns.reduce((acc: Record<string, any>, column) => {
 		acc[column.name] = column.schema;

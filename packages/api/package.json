@@ -41,6 +41,7 @@
 		"@testcontainers/postgresql": "^10.14.0",
 		"@types/node": "^22.9.0",
 		"@vitest/coverage-v8": "2.1.4",
+		"@vitest/ui": "2.1.4",
 		"drizzle-kit": "^0.24.2",
 		"efate": "^1.5.1",
 		"ley": "^0.8.1",

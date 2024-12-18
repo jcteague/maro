@@ -2,9 +2,16 @@ import type { FastifyInstance, FastifyPluginAsync, FastifyPluginOptions } from '
 import type { ServiceWithResources } from '~/db/pg/index.js';
 import ApiRepository from '~/db/pg/repositories/api-repository.js';
 import pluralize from 'pluralize';
-import { resourceGetByIdSchema, resourcePostSchema } from '../schema/api-schema.js';
-import { resourceGetHandler } from '../handlers/resource-get-handler.js';
-import { resourcePostHandler } from '../handlers/resource-post-handler.js';
+import {
+	submissionGetByIdSchema,
+	submissionListSchema,
+	submissionPostSchema,
+	submissionPutSchema,
+} from '../schema/api-schema.js';
+import { submissionGetHandler } from '../handlers/submission-get-handler.js';
+import { submissionPostHandler } from '../handlers/submission-post-handler.js';
+import { submissionPutHandler } from '../handlers/submission-put-handler.js';
+import { submissionListHandler } from '../handlers/submission-list-handler.js';
 
 export const generateServiceRoutes =
 	(service: ServiceWithResources) => async (app: FastifyInstance, opts: FastifyPluginOptions) => {
@@ -16,13 +23,23 @@ export const generateServiceRoutes =
 			console.log(`*** creating routes for resource: ${resourceName}`);
 			app.get(
 				`/${resourceName}/:id`,
-				{ schema: resourceGetByIdSchema(resource) },
-				resourceGetHandler(service, resource),
+				{ schema: submissionGetByIdSchema(resource) },
+				submissionGetHandler(service, resource),
+			);
+			app.get(
+				`/${pluralizedResourceName}`,
+				{ schema: submissionListSchema(resource) },
+				submissionListHandler(service, resource),
 			);
 			app.post(
 				`/${resourceName}`,
-				{ schema: resourcePostSchema(resource) },
-				resourcePostHandler(service, resource),
+				{ schema: submissionPostSchema(resource) },
+				submissionPostHandler(service, resource),
+			);
+			app.put(
+				`/${resourceName}`,
+				{ schema: submissionPutSchema(resource) },
+				submissionPutHandler(service, resource),
 			);
 		}
 	};

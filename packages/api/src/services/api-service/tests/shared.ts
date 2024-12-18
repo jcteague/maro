@@ -25,6 +25,8 @@ export async function createService(urlPrefix = 'test') {
 	];
 	for (const resource of resources) {
 		const response = await adminApp.inject({ method: 'POST', url: '/resource', body: resource });
+		console.log('*** resource post response', response.body);
+
 		resource.id = response.body;
 	}
 	const cleanup = async () => adminApp.close();

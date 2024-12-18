@@ -9,7 +9,7 @@ declare module 'vitest' {
 			port: number;
 			username: string;
 			password: string;
-			database: string;
+			database: string | undefined;
 		};
 		pgConnectionUri: string;
 	}

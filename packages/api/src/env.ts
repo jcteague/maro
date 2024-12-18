@@ -9,7 +9,7 @@ declare module 'fastify' {
 
 export const envSchema = {
 	type: 'object',
-	required: ['PORT', 'DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASS', 'DB_TYPE'],
+	required: ['PORT', 'DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASS', 'DB_TYPE', 'DB_DATABASE_NAME'],
 	properties: {
 		DB_TYPE: {
 			type: 'string',

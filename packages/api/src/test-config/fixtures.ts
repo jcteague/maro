@@ -30,9 +30,13 @@ const ResourceColumnFixture = defineFixture<ResourceColumn>(t => {
 	t.name.asString();
 	t.required?.asBoolean();
 });
+const numberToName = (num: number) => {
+	const names = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+	return names[num];
+};
 export const NewResourceFixture = defineFixture<NewResource>(t => {
 	t.serviceId.as(() => new Xid().toString());
-	t.resourceName.asString();
+	t.resourceName.as((inc: number) => `resource_${numberToName(inc)}`);
 	t.title.asString();
 });
 export const ResourceFixture = defineFixture<Resource>(t => {
@@ -41,7 +45,11 @@ export const ResourceFixture = defineFixture<Resource>(t => {
 });
 
 export const ResourceFixtureBuilder = (resource: Partial<NewResource>) => {
-	const columns = ResourceColumnFixture.create({ name: 'field', schema: { type: 'string' } });
+	const columns = ResourceColumnFixture.create({
+		name: 'field',
+		schema: { type: 'string' },
+		required: true,
+	});
 	const fixture = NewResourceFixture.create({ ...resource, columns: [columns] });
 
 	return {

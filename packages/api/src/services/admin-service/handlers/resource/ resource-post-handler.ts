@@ -14,11 +14,16 @@ export const createResourceHandler = async (
 	log.info('Creating resource');
 	log.trace(request.body, 'request body');
 	const repository = request.resourceRepository;
-	const id = await repository.createResource(request.body);
-	if (!id) {
-		log.error('Failed to create resource');
-		return reply.code(500).send();
+	try {
+		const id = await repository.createResource(request.body);
+		if (!id) {
+			log.error('Failed to create resource');
+			return reply.code(500).send();
+		}
+		log.trace(id, 'service id');
+		return reply.code(201).send(id);
+	} catch (error) {
+		log.error({ error }, 'Failed to create resource');
+		return reply.code(500).send('Failed to create resource');
 	}
-	log.trace(id, 'service id');
-	return reply.code(201).send(id);
 };
