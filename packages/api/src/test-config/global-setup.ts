@@ -44,6 +44,7 @@ export default async function setup({ provide }) {
 	provide('pgConfig', config);
 	provide('pgConnectionUri', pgContainer.getConnectionUri());
 	return function teardown() {
-		console.log('*** teardown');
+		console.log('*** teardown -- stopping postgres container');
+		pgContainer.stop().then(() => console.log('*** teardown -- container stopped'));
 	};
 }

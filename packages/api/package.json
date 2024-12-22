@@ -6,7 +6,7 @@
 	"type": "module",
 	"scripts": {
 		"build": "tsc",
-		"dev": "tsx watch src/server.ts --exclude **/*.test.ts",
+		"dev": "tsx watch src/server.ts --exclude **/*.test.ts --env-file .env",
 		"test": "vitest",
 		"migrate": "ley",
 		"db:generate": "drizzle-kit generate --config ./src/db/pg/drizzle.config.ts",

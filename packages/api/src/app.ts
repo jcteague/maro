@@ -14,9 +14,11 @@ import apiApp from './services/api-service/app.js';
  */
 function getLoggerOptions() {
 	// Only if the program is running in an interactive terminal
+	console.log('log level', process.env.LOG_LEVEL);
+
 	if (process.stdout.isTTY) {
 		return {
-			level: process.env.LOG_LEVEL ?? 'info',
+			level: process.env.LOG_LEVEL ?? 'trace',
 			transport: {
 				target: 'pino-pretty',
 				options: {
@@ -41,12 +43,15 @@ const app: FastifyInstance = Fastify({
 });
 export const buildApp = async () => {
 	await app.register(fastifyEnv, { schema: envSchema, dotenv: true });
+
 	await app.register(sensible, { sharedSchemaId: 'HttpError' });
 	await app.register(fastifyAutoload, {
 		dir: path.join(import.meta.dirname, 'plugins'),
 	});
 	await app.register(fp(apiApp));
 	await app.register(fp(adminApp));
+	console.log(app.config); // or fastify[options.confKey]
+	console.log(app.getEnvs());
 
 	return app;
 };

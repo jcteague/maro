@@ -22,9 +22,9 @@ export const getResourceSchema = {
 	...getResponseSchema(resourceSelectSchema),
 };
 
-const listServicesResponseSchema = z.array(resourceSelectSchema);
-export const listServicesSchema = {
-	...getResponseSchema(listServicesResponseSchema),
+const listResourcesResponseSchema = z.array(resourceSelectSchema);
+export const listResourcesSchema = {
+	...getResponseSchema(listResourcesResponseSchema),
 };
 
 const updateResourceBody = resourceSelectSchema.extend({ id: z.string() });
@@ -36,6 +36,6 @@ export const updateResourceSchema = {
 export type CreateResourceBody = z.infer<typeof createResourceBody>;
 export type GetResourceParams = z.infer<typeof idParam>;
 export type GetResourceResponse = z.infer<typeof resourceSelectSchema>;
-export type ListResourcesResponse = z.infer<typeof listServicesResponseSchema>;
+export type ListResourcesResponse = z.infer<typeof listResourcesResponseSchema>;
 export type UpdateResourceBody = z.infer<typeof updateResourceBody>;
 export type UpdateResourceResponse = z.infer<typeof resourceSelectSchema>;

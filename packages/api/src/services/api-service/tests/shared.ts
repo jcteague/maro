@@ -34,3 +34,81 @@ export async function createService(urlPrefix = 'test') {
 	// await adminApp.close();
 	return { service, resources, cleanup };
 }
+
+export async function createTaskService(urlPrefix = 'tasks') {
+	console.log('*** starting up new fastify app for service with related columns');
+	const adminApp = Fastify();
+	await adminApp.register(fastifyEnv, { schema: envSchema, dotenv: true });
+	await adminApp.register(dbPlugin);
+	await adminApp.register(fp(adminService));
+
+	const service = NewServiceFixture.create({ urlPrefix, name: 'task service' });
+	const response = await adminApp.inject({ method: 'POST', url: '/service', payload: service });
+	const serviceId = response.body;
+	service.id = serviceId;
+
+	const userResource = ResourceFixtureBuilder({ serviceId, resourceName: 'user' })
+		.withColumns([
+			{
+				name: 'firstName',
+				schema: { type: 'string' },
+				required: true,
+			},
+			{
+				name: 'lastName',
+				schema: { type: 'string' },
+				required: true,
+			},
+			{
+				name: 'tasks',
+				schema: { type: 'array' },
+				references: {
+					resource: 'task',
+					field: 'assignedTo',
+					referenceType: 'has_many',
+					routeName: 'tasks',
+				},
+			},
+		])
+		.build();
+	const taskResource = ResourceFixtureBuilder({ serviceId, resourceName: 'task' })
+		.withColumns([
+			{
+				name: 'title',
+				schema: { type: 'string' },
+				required: true,
+			},
+			{
+				name: 'completed',
+				schema: { type: 'boolean' },
+				required: true,
+			},
+			{
+				name: 'assignedTo',
+				schema: { type: 'string' },
+				references: {
+					resource: 'user',
+					field: 'id',
+					referenceType: 'belongs_to',
+					routeName: 'assignedUser',
+				},
+			},
+		])
+		.build();
+	const userResourceResponse = await adminApp.inject({
+		method: 'POST',
+		url: '/resource',
+		body: userResource,
+	});
+	userResource.id = userResourceResponse.body;
+	const taskResourceResponse = await adminApp.inject({
+		method: 'POST',
+		url: '/resource',
+		body: taskResource,
+	});
+	taskResource.id = taskResourceResponse.body;
+
+	const cleanup = async () => adminApp.close();
+
+	return { service, resources: [userResource, taskResource], cleanup };
+}

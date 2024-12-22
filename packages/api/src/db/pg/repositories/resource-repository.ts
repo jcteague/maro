@@ -94,6 +94,13 @@ export class PgResourceRepository implements ResourceRepository {
 		const resources = await this.db.query.resources.findMany();
 		return resources;
 	}
+	async getResourcesForService(serviceId: string): Promise<Resource[]> {
+		this.log.info('Getting resources for service');
+		const resources = await this.db.query.resources.findMany({
+			where: eq(schema.resources.serviceId, serviceId),
+		});
+		return resources;
+	}
 	async updateResource(resource: Resource): Promise<Resource | undefined> {
 		this.log.info('Updating resource');
 		this.log.debug(resource, 'resource to update');

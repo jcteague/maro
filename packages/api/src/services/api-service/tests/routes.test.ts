@@ -6,7 +6,7 @@ import { inject } from 'vitest';
 import { NewServiceFixture, ResourceFixtureBuilder } from '~/test-config/fixtures.js';
 import type { Resource } from '~/db/pg/index.js';
 import { truncateTables } from '~/test-config/shared.js';
-import { createService } from './shared.js';
+import { createService, createTaskService } from './shared.js';
 const urlPrefix = 'test';
 import pluralize from 'pluralize';
 
@@ -22,7 +22,6 @@ describe('api routes', () => {
 		const { resources: createdResources, cleanup } = await createService(urlPrefix);
 		cleanupService = cleanup;
 		resources = createdResources;
-		console.log('*** resources', resources);
 		app = await buildApp();
 	});
 	afterAll(async () => {

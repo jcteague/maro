@@ -15,6 +15,7 @@ export interface ServiceRepository {
 	deleteService(id: string): Promise<void>;
 }
 export interface ResourceRepository {
+	getResourcesForService(serviceId: string): Promise<Resource[]>;
 	getResources(): Promise<Resource[]>;
 	getResource(id: string): Promise<Resource | undefined>;
 	createResource(resource: NewResource): Promise<string | undefined>;

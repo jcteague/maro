@@ -101,5 +101,6 @@ export type ServiceWithResources = Service & { resources: Resource[] };
 export type ColumnSchema = z.infer<typeof columnSchema>;
 export type ColumnReference = z.infer<typeof columnReference>;
 export type ResourceColumn = z.infer<typeof resourceColumnSchema>;
+export type ResourceColumnWithReferences = Omit<ResourceColumn, 'references'> & { references: ColumnReference };
 
 export type SubmissionTableColumns = typeof submissionTableColumns;

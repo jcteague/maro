@@ -1,9 +1,9 @@
 import type { FastifyBaseLogger, FastifyRequest } from 'fastify';
-import type { Database, Resource, Service } from '../index.js';
+import type { Database, Resource, ResourceColumnWithReferences, Service } from '../index.js';
 import { submissionTableColumns } from '../schema.js';
 import { resourceSubmissionTableName } from '~/shared/resource-table-name.js';
 import { type PgTable, pgTable } from 'drizzle-orm/pg-core';
-import { eq, getTableColumns } from 'drizzle-orm';
+import { eq, getTableColumns, sql } from 'drizzle-orm';
 import type {
 	JsonObject,
 	NewSubmission,
@@ -111,6 +111,25 @@ class ApiRepository {
 			return errorResponse(ErrorCodes.NOT_FOUND);
 		}
 		return successResponse(deleted);
+	}
+	async getNestedSubmissions(
+		parentId: string,
+		nestedColumn: ResourceColumnWithReferences,
+	): SubmissionRepositoryResponse<Submission[]> {
+		this.logger.info('Getting nested submissions');
+		const columns = getTableColumns(this.tableSchema);
+		const referencedField = nestedColumn.references.field;
+		this.logger.debug(
+			{ parentId, referencedField, nestedTable: this.tableName },
+			'nested submission params',
+		);
+		const nestedData = (await this.db
+			.select()
+			.from(this.tableSchema)
+			.where(sql`data->>'${sql.raw(referencedField)}' = ${parentId}`)) as unknown as Submission[];
+		this.logger.trace(nestedData, 'nested submission data');
+
+		return successResponse(nestedData);
 	}
 }
 export default ApiRepository;

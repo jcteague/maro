@@ -74,6 +74,45 @@ export const submissionDeleteSchema = {
 	},
 };
 
+export const submissionNestedListSchema = (resource: Resource) => {
+	return {
+		params: {
+			type: 'object',
+			properties: {
+				parentId: { type: 'string' },
+			},
+			required: ['parentId'],
+		},
+		response: {
+			200: {
+				type: 'array',
+				items: submissionResponseSchema(resource),
+			},
+			'4xx': errorSchema,
+			'5xx': errorSchema,
+		},
+	};
+};
+export const submissionNestedResourceSchema = (resource: Resource) => {
+	return {
+		params: {
+			type: 'object',
+			properties: {
+				parentId: { type: 'string' },
+			},
+			required: ['parentId'],
+		},
+		response: {
+			200: {
+				type: 'array',
+				items: submissionResponseSchema(resource),
+			},
+			'4xx': errorSchema,
+			'5xx': errorSchema,
+		},
+	};
+};
+
 export const submissionBodySchema = (resource: Resource) => {
 	return buildSubmissionSchema(resource);
 };
