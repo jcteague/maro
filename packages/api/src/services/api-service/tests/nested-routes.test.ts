@@ -22,12 +22,8 @@ describe('nested routes', () => {
 	it('should have nested routes for the service and resources', async () => {
 		const [userResource, taskResource] = resources;
 		console.dir(resources, { depth: 5 });
-		const userTaskReference = userResource.columns.find(
-			column => column.name === 'tasks',
-		)?.references;
-		const taskAssignedReference = taskResource.columns.find(
-			column => column.name === 'assignedTo',
-		)?.references;
+		const userTaskReference = userResource?.references?.tasks;
+		const taskAssignedReference = taskResource.references?.assignedTo;
 		const userResourceName = userResource.resourceName.toLocaleLowerCase();
 		const taskResourceName = taskResource.resourceName.toLocaleLowerCase();
 

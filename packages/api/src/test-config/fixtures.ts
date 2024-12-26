@@ -1,11 +1,11 @@
 import { defineFixture } from 'efate';
 import type {
-	ColumnSchema,
+	ResourceProperties,
+	ResourceProperty,
 	NewResource,
 	Resource,
 	NewService,
-	ResourceColumn,
-	ColumnReference,
+	ResourceReference,
 } from '~/db/pg/index.js';
 import { Xid } from 'xid-ts';
 
@@ -14,22 +14,18 @@ export const NewServiceFixture = defineFixture<NewService>(t => {
 	t.urlPrefix?.asString();
 });
 
-const ColumnFixture = defineFixture<ColumnSchema>(t => {
-	t.title?.asString();
-	t.type.asString;
-	t.required?.asBoolean();
+const PropertyFixture = defineFixture<ResourceProperty>(t => {
+	t.name.asString();
 });
 
-const ColumnReferenceFixture = defineFixture<ColumnReference>(t => {
+export const ResourceReferenceFixture = defineFixture<ResourceReference>(t => {
 	t.referenceType.asString();
 	t.routeName.asString();
 	t.resource.asString();
 	t.field.asString();
 });
-const ResourceColumnFixture = defineFixture<ResourceColumn>(t => {
-	t.name.asString();
-	t.required?.asBoolean();
-});
+export const ResourcePropertyFixture = defineFixture<ResourceProperty>(t => {});
+const ResourcePropertiesFixture = defineFixture<ResourceProperties>(t => {});
 const numberToName = (num: number) => {
 	const names = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 	return names[num];
@@ -45,17 +41,25 @@ export const ResourceFixture = defineFixture<Resource>(t => {
 });
 
 export const ResourceFixtureBuilder = (resource: Partial<NewResource>) => {
-	const columns = ResourceColumnFixture.create({
-		name: 'field',
-		schema: { type: 'string' },
-		required: true,
+	const properties = ResourcePropertiesFixture.create({
+		properties: {
+			field: { type: 'string' },
+		},
+		required: ['field'],
 	});
-	const fixture = NewResourceFixture.create({ ...resource, columns: [columns] });
-
+	// const properties = ResourcePropertyFixture.create({
+	// 	name: 'field',
+	// 	schema: { type: 'string' },
+	// 	required: true,
+	// });
+	const fixture = NewResourceFixture.create({ ...resource, properties });
 	return {
-		withColumns(columns: Partial<ResourceColumn>[]) {
-			const columnFixtures = columns.map(column => ResourceColumnFixture.create(column));
-			fixture.columns = columnFixtures;
+		withProperties(properties: ResourceProperties) {
+			fixture.properties = properties;
+			return this;
+		},
+		withReferences(references: Record<string, ResourceReference>) {
+			fixture.references = references;
 			return this;
 		},
 		build(): Resource {

@@ -11,16 +11,16 @@ export const submissionPostHandler =
 	(service: Service, resource: Resource) =>
 	async (request: FastifyRequest<HandlerProps>, reply: FastifyReply<HandlerProps>) => {
 		const logger = request.log.child({ handler: 'submissionPostHandler' });
-		logger.info({ resource: resource.resourceName }, 'Creating resource submission');
-		logger.trace({ input: request.body }, 'request data');
-		const apiRepository = new ApiRepository(request, service, resource);
-		const insertData: NewSubmission = {
-			data: request.body,
-			createdAt: new Date(),
-			updatedAt: new Date(),
-		};
-
 		try {
+			logger.info({ resource: resource.resourceName }, 'Creating resource submission');
+			logger.trace({ input: request.body }, 'request data');
+			const apiRepository = new ApiRepository(request, service, resource);
+			const insertData: NewSubmission = {
+				data: request.body,
+				createdAt: new Date(),
+				updatedAt: new Date(),
+			};
+
 			const response = await apiRepository.saveSubmission(insertData);
 			if (response.success) {
 				logger.debug({ id: response.data }, 'saved submission id');

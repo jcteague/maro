@@ -1,12 +1,8 @@
-import type { FastifyInstance, FastifyPluginAsync, FastifyPluginOptions } from 'fastify';
+import type { FastifyInstance, FastifyPluginOptions } from 'fastify';
 import type {
 	Resource,
-	ColumnReference,
 	ServiceWithResources,
-	ResourceColumn,
-	ResourceColumnWithReferences,
 } from '~/db/pg/index.js';
-import ApiRepository from '~/db/pg/repositories/api-repository.js';
 import pluralize from 'pluralize';
 import {
 	submissionDeleteSchema,
@@ -22,7 +18,6 @@ import { submissionPostHandler } from '../handlers/submission-post-handler.js';
 import { submissionPutHandler } from '../handlers/submission-put-handler.js';
 import { submissionListHandler } from '../handlers/submission-list-handler.js';
 import { submissionDeleteHandler } from '../handlers/submission-delete-handler.js';
-import { Column } from 'postgres';
 import { nestedSubmissionResourceHandler } from '../handlers/nested-submission-get-handler.js';
 import { nestedSubmissionListHandler } from '../handlers/nested-submission-list-handler.js';
 
@@ -68,17 +63,19 @@ function addNestedResourceRoutes(
 	service: ServiceWithResources,
 	parentResource: Resource,
 ) {
-	const nestedResources = parentResource.columns.filter(columnHasReference);
-	for (const nestedColumn of nestedResources) {
+	if (!parentResource.references) {
+		return;
+	}
+	for (const prop in parentResource.references) {
+		const reference = parentResource.references[prop];
 		const {
 			referenceType,
 			routeName,
 			resource: referencedResource,
 			field,
-		} = nestedColumn.references;
+		} = parentResource.references[prop];
+
 		const resourceName = parentResource.resourceName.toLocaleLowerCase();
-		const pluralizedResourceName = pluralize(resourceName);
-		const referencedResourceName = referencedResource.toLocaleLowerCase();
 
 		const nestedResource = service.resources.find(r => r.resourceName === referencedResource);
 		if (!nestedResource) {
@@ -90,17 +87,14 @@ function addNestedResourceRoutes(
 			app.get(
 				`/${resourceName}/:parentId/${routeName}`,
 				{ schema: submissionNestedListSchema(nestedResource) },
-				nestedSubmissionListHandler(service, nestedResource, nestedColumn),
+				nestedSubmissionListHandler(service, nestedResource, reference),
 			);
 		} else if (referenceType === 'has_one' || referenceType === 'belongs_to') {
 			app.get(
 				`/${resourceName}/:parentId/${routeName}`,
 				{ schema: submissionNestedResourceSchema(nestedResource) },
-				nestedSubmissionResourceHandler(service, nestedResource, nestedColumn),
+				nestedSubmissionResourceHandler(service, nestedResource, reference),
 			);
 		}
 	}
 }
-
-const columnHasReference = (column: ResourceColumn): column is ResourceColumnWithReferences =>
-	typeof column.references !== 'undefined';

@@ -1,8 +1,7 @@
 import { name, relations, type SQL, sql } from 'drizzle-orm';
 import { pgTable, text, varchar, timestamp, jsonb, customType } from 'drizzle-orm/pg-core';
-import { resourceColumnSchema, type ResourceColumn } from './index.js';
-import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
+import type { ResourceProperties, ResourceReference } from './index.js';
+import z from 'zod';
 
 const xid = customType<{ data: string; notNull: true; default: true }>({
 	dataType() {
@@ -33,7 +32,8 @@ export const resources = pgTable('resources', {
 		.references(() => services.id),
 	title: text('title').notNull(),
 	resourceName: text('resource_name').notNull(),
-	columns: jsonb('columns').$type<Array<ResourceColumn>>().notNull(),
+	properties: jsonb('properties').$type<ResourceProperties>().notNull(),
+	references: jsonb('references').$type<Record<string, ResourceReference>>(),
 });
 
 export const serviceRelations = relations(services, ({ many }) => ({
@@ -50,5 +50,3 @@ export const schema = {
 	serviceRelations,
 	resourceRelations,
 };
-
-

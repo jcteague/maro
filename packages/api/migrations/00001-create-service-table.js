@@ -19,7 +19,8 @@ export default {
                 "id" public.xid PRIMARY KEY DEFAULT xid() NOT NULL,
                 "title" text NOT NULL,
                 "resource_name" text NOT NULL,
-                "columns" jsonb,
+                "properties" jsonb,
+                "references" jsonb,
                 "service_id" public.xid
             );
         `;

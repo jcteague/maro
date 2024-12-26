@@ -37,23 +37,25 @@ describe('api submission put', async () => {
 		});
 
 		payload.id = submission.body;
+		console.log('*** update payload', payload);
 		const update = await app.inject({
 			method: 'put',
 			url: `/test/${resource.resourceName.toLocaleLowerCase()}`,
 			payload,
 		});
+		console.log('*** update respnse', update);
+
 		expect(update.statusCode).toBe(200);
-        const savedSubmission = sql`select * from `
+		const savedSubmission = sql`select * from `;
 	});
 	it('should return 404 if resource doesn not exit', async () => {
-        const payload: { id?: string; field: string } = { field: 'field value', id: 'bad' };
+		const payload: { id?: string; field: string } = { field: 'field value', id: 'bad' };
 		const update = await app.inject({
 			method: 'put',
 			url: `/test/${resource.resourceName.toLocaleLowerCase()}`,
 			payload,
 		});
 		expect(update.statusCode).toBe(404);
-
-    });
+	});
 	it('should return 400 if validation fail', () => {});
 });

@@ -12,27 +12,32 @@ export async function createService(urlPrefix = 'test') {
 	const adminApp = Fastify();
 	await adminApp.register(fastifyEnv, { schema: envSchema, dotenv: true });
 	await adminApp.register(dbPlugin);
-	await adminApp.register(fp(adminService));
 
 	const service = NewServiceFixture.create({ urlPrefix });
-	const response = await adminApp.inject({ method: 'POST', url: '/service', payload: service });
-	const serviceId = response.body;
-	service.id = serviceId;
+	try {
+		await adminApp.register(fp(adminService));
+		const response = await adminApp.inject({ method: 'POST', url: '/service', payload: service });
+		const serviceId = response.body;
+		service.id = serviceId;
 
-	const resources: Resource[] = [
-		ResourceFixtureBuilder({ serviceId }).build(),
-		ResourceFixtureBuilder({ serviceId }).build(),
-	];
-	for (const resource of resources) {
-		const response = await adminApp.inject({ method: 'POST', url: '/resource', body: resource });
-		console.log('*** resource post response', response.body);
+		const resources: Resource[] = [
+			ResourceFixtureBuilder({ serviceId }).build(),
+			ResourceFixtureBuilder({ serviceId }).build(),
+		];
+		for (const resource of resources) {
+			const response = await adminApp.inject({ method: 'POST', url: '/resource', body: resource });
+			console.log('*** resource post response', response.body);
 
-		resource.id = response.body;
+			resource.id = response.body;
+		}
+		const cleanup = async () => adminApp.close();
+
+		// await adminApp.close();
+		return { service, resources, cleanup };
+	} catch (err) {
+		console.error(err);
+		throw err;
 	}
-	const cleanup = async () => adminApp.close();
-
-	// await adminApp.close();
-	return { service, resources, cleanup };
 }
 
 export async function createTaskService(urlPrefix = 'tasks') {
@@ -48,52 +53,50 @@ export async function createTaskService(urlPrefix = 'tasks') {
 	service.id = serviceId;
 
 	const userResource = ResourceFixtureBuilder({ serviceId, resourceName: 'user' })
-		.withColumns([
-			{
-				name: 'firstName',
-				schema: { type: 'string' },
-				required: true,
+		.withProperties({
+			properties: {
+				firstName: { type: 'string' },
+				lastName: { type: 'string' },
 			},
-			{
-				name: 'lastName',
-				schema: { type: 'string' },
-				required: true,
+		})
+		.withReferences({
+			tasks: {
+				resource: 'task',
+				field: 'assignedTo',
+				referenceType: 'has_many',
+				routeName: 'tasks',
 			},
-			{
-				name: 'tasks',
-				schema: { type: 'array' },
-				references: {
-					resource: 'task',
-					field: 'assignedTo',
-					referenceType: 'has_many',
-					routeName: 'tasks',
-				},
-			},
-		])
+		})
 		.build();
 	const taskResource = ResourceFixtureBuilder({ serviceId, resourceName: 'task' })
-		.withColumns([
-			{
-				name: 'title',
-				schema: { type: 'string' },
-				required: true,
+		.withProperties({
+			required: ['title', 'completed', 'assignedTo'],
+			properties: {
+				title: { type: 'string' },
+				completed: { type: 'boolean' },
+				assignedTo: { type: 'string' },
 			},
-			{
-				name: 'completed',
-				schema: { type: 'boolean' },
-				required: true,
+		})
+		.withReferences({
+			assignedTo: {
+				resource: 'user',
+				field: 'id',
+				referenceType: 'belongs_to',
+				routeName: 'assignedUser',
 			},
-			{
-				name: 'assignedTo',
-				schema: { type: 'string' },
-				references: {
-					resource: 'user',
-					field: 'id',
-					referenceType: 'belongs_to',
-					routeName: 'assignedUser',
-				},
-			},
-		])
+		})
+
+		// 	{
+		// 		name: 'assignedTo',
+		// 		schema: { type: 'string' },
+		// 		references: {
+		// 			resource: 'user',
+		// 			field: 'id',
+		// 			referenceType: 'belongs_to',
+		// 			routeName: 'assignedUser',
+		// 		},
+		// 	},
+		// ])
 		.build();
 	const userResourceResponse = await adminApp.inject({
 		method: 'POST',

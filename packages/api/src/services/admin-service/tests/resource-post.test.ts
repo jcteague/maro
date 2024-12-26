@@ -31,10 +31,13 @@ describe('Create Resource', () => {
 		await sql`Drop table if exists user_submissions`;
 		console.log('*** dropped submissions table');
 		resourceFixture = ResourceFixtureBuilder({ resourceName: 'user', serviceId: service.id })
-			.withColumns([
-				{ name: 'name', schema: { type: 'string' } },
-				{ name: 'password', schema: { type: 'string' }, required: true },
-			])
+			.withProperties({
+				properties:{
+					name: {type: 'string'},
+					password: {type: 'string'},
+				},
+				required: ['password']
+			})
 			.build();
 	});
 	afterAll(async () => {

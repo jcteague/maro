@@ -1,5 +1,5 @@
 import z from 'zod';
-import { resourceInsertSchema, resourceSelectSchema, resourceColumnSchema } from '~/db/pg/index.js';
+import { resourceInsertSchema, resourceSelectSchema } from '~/db/pg/index.js';
 import {
 	errorSchema,
 	idParam,
@@ -8,9 +8,8 @@ import {
 	putResponseSchema,
 } from './shared.js';
 
-const createResourceBody = resourceInsertSchema
-	.omit({ id: true })
-	.merge(z.object({ columns: resourceColumnSchema.array() }));
+const createResourceBody = resourceInsertSchema.omit({ id: true });
+// .merge(z.object({ columns: resourceColumnSchema.array() }));
 
 export const createResourceSchema = {
 	body: createResourceBody,

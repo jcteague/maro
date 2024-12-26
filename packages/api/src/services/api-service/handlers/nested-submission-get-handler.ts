@@ -1,26 +1,25 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import type { Resource, ResourceColumnWithReferences, Service } from '~/db/pg/index.js';
+import type { Resource, ResourceReference, Service } from '~/db/pg/index.js';
 import ApiRepository, { ErrorCodes } from '~/db/pg/repositories/api-repository.js';
 
 type HandlerProps = {
 	Params: { parentId: string };
 };
 export const nestedSubmissionResourceHandler =
-	(service: Service, nestedResource: Resource, column: ResourceColumnWithReferences) =>
+	(service: Service, nestedResource: Resource, reference: ResourceReference) =>
 	async (request: FastifyRequest<HandlerProps>, reply: FastifyReply<HandlerProps>) => {
 		const logger = request.log.child({ handler: 'nestedSubmissionListHandler' });
-		const { references } = column;
 		const { parentId } = request.params;
-		if (!references) {
-			logger.error({ parentId, column }, 'no reference for resource');
+		if (!reference) {
+			logger.error({ parentId, reference }, 'no reference for resource');
 			return reply.code(400).send('no reference for resource');
 		}
 		logger.info(
-			{ nestedResource: nestedResource.resourceName, parentId, references },
+			{ nestedResource: nestedResource.resourceName, parentId, reference },
 			'getting nested list',
 		);
 		const apiRepository = new ApiRepository(request, service, nestedResource);
-		const apiResponse = await apiRepository.getNestedSubmissions(parentId, column);
+		const apiResponse = await apiRepository.getNestedSubmissions(parentId, reference);
 		if (apiResponse.success) {
 			return reply.code(200).send(apiResponse.data);
 		}

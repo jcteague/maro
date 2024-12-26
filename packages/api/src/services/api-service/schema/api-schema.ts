@@ -1,4 +1,4 @@
-import type { Resource, ResourceColumn } from '~/db/pg/index.js';
+import type { JsonSchema, Resource, ResourceProperty } from '~/db/pg/index.js';
 
 const errorSchema = {
 	type: 'object',
@@ -43,6 +43,8 @@ export const submissionListSchema = (resource: Resource) => {
 	};
 };
 export const submissionPostSchema = (resource: Resource) => {
+	console.log('*** post body schema', submissionBodySchema(resource));
+
 	return {
 		body: submissionBodySchema(resource),
 		response: {
@@ -53,11 +55,13 @@ export const submissionPostSchema = (resource: Resource) => {
 	};
 };
 export const submissionPutSchema = (resource: Resource) => {
-	const bodySchema = submissionBodySchema(resource);
-	bodySchema.properties.id = { type: 'string' };
+	const body = structuredClone(submissionBodySchema(resource));
+	body.properties = { ...body.properties, id: { type: 'string' } };
+	body.required?.push('id');
+	console.log('*** submission put body schema', body);
 
 	return {
-		body: bodySchema,
+		body,
 		response: {
 			200: submissionResponseSchema(resource),
 			'4xx': errorSchema,
@@ -113,47 +117,34 @@ export const submissionNestedResourceSchema = (resource: Resource) => {
 	};
 };
 
-export const submissionBodySchema = (resource: Resource) => {
-	return buildSubmissionSchema(resource);
-};
-
-const buildSubmissionSchema = (resource: Resource) => {
+const submissionBodySchema = (resource: Resource) => {
 	const schema = {
-		$id: `${resource.resourceName}`,
+		$id: resource.properties.$id ?? `${resource.resourceName}`,
 		type: 'object',
-		properties: {
-			...submissionColumnSchema(resource.columns),
-		},
-		additionalProperties: false,
-		required: resource.columns.filter(column => column.required).map(column => column.name),
+		...resource.properties,
 	};
 	return schema;
 };
 
 export const submissionResponseSchema = (resource: Resource) => {
+	const dataSchema: JsonSchema = {
+		type: 'object',
+		...resource.properties,
+	};
+	dataSchema.properties = {
+		...dataSchema.properties,
+		id: { type: 'string' },
+		dateCreated: { type: 'string', format: 'date-time' },
+		dateUpdated: { type: 'string', format: 'date-time' },
+	};
+
 	return {
 		type: 'object',
 		properties: {
-			data: {
-				type: 'object',
-				properties: {
-					id: { type: 'string' },
-					dateCreated: { type: 'string', format: 'date-time' },
-					dateUpdated: { type: 'string', format: 'date-time' },
-					...submissionColumnSchema(resource.columns),
-				},
-			},
+			data: dataSchema,
 			metadata: {
 				type: 'array',
 			},
 		},
 	};
-};
-
-const submissionColumnSchema = (columns: ResourceColumn[]) => {
-	// biome-ignore lint/suspicious/noExplicitAny: <explanation>
-	return columns.reduce((acc: Record<string, any>, column) => {
-		acc[column.name] = column.schema;
-		return acc;
-	}, {});
 };

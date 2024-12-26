@@ -32,10 +32,14 @@ describe('Put Resource', () => {
 	});
 	it('should update the service', async () => {
 		const resourceFixture = ResourceFixtureBuilder({ serviceId: service.id })
-			.withColumns([{ name: 'field', schema: { type: 'string' } }])
+			// .withProperties({
+			// 	properties: {
+			// 		field: {type: 'string'}
+			// 	}
+			// })
 			.build();
 		const resource = (
-			await sql<Resource[]>`INSERT INTO resources ${sql(resourceFixture)} RETURNING *`
+			await sql`INSERT INTO resources ${sql(resourceFixture)} RETURNING *`
 		)[0];
 		resource.title = 'new title';
 
@@ -50,7 +54,6 @@ describe('Put Resource', () => {
 	});
 	it('should return 404 if service not found', async () => {
 		const resourceFixture = ResourceFixtureBuilder({ serviceId: service.id })
-			.withColumns([{ name: 'field', schema: { type: 'string' } }])
 			.build();
 		const resourceInsert = await sql<
 			Resource[]
