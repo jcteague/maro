@@ -20,5 +20,5 @@ export type SubmissionResponse = {
 		updatedAt: string;
 		[key: string]: JsonValue;
 	};
-	metadata: JsonObject | undefined0;
+	metadata: JsonObject | undefined;
 };

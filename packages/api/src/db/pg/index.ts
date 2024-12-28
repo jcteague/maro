@@ -110,11 +110,11 @@ export const serviceInsertSchema = createInsertSchema(services);
 
 export const serviceSelectSchema = createSelectSchema(services);
 export const resourceInsertSchema = createInsertSchema(resources, {
-	properties: propertiesSchema,
+	resourceSchema: propertiesSchema,
 	references: z.record(z.string(), resourceReference).optional(),
 });
 export const resourceSelectSchema = createSelectSchema(resources, {
-	properties: propertiesSchema,
+	resourceSchema: propertiesSchema,
 	references: z.record(z.string(), resourceReference).optional(),
 });
 
@@ -126,7 +126,7 @@ export type Resource = z.infer<typeof resourceSelectSchema>;
 export type NewResource = z.infer<typeof resourceInsertSchema>;
 export type ServiceWithResources = Service & { resources: Resource[] };
 export type ResourceReference = z.infer<typeof resourceReference>;
-export type ResourceProperties = z.infer<typeof propertiesSchema>;
+export type ResourceSchema = z.infer<typeof propertiesSchema>;
 export type ResourceProperty = z.infer<typeof jsonSchema>;
 
 export type SubmissionTableColumns = typeof submissionTableColumns;

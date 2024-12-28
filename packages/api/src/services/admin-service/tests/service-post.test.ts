@@ -11,7 +11,7 @@ describe('Service Post', () => {
 	beforeAll(async () => {
 		const dbConfig = inject('pgConfig');
 		dbConfig.database = process.env.DB_DATABASE_NAME;
-		sql = postgres({ ...dbConfig, transform: postgres.camel });
+		sql = postgres({ ...dbConfig, port: Number(dbConfig.port), transform: postgres.camel });
 		app = await buildApp();
 	});
 	afterAll(async () => {

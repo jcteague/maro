@@ -1,6 +1,6 @@
 import { defineFixture } from 'efate';
 import type {
-	ResourceProperties,
+	ResourceSchema,
 	ResourceProperty,
 	NewResource,
 	Resource,
@@ -14,9 +14,7 @@ export const NewServiceFixture = defineFixture<NewService>(t => {
 	t.urlPrefix?.asString();
 });
 
-const PropertyFixture = defineFixture<ResourceProperty>(t => {
-	t.name.asString();
-});
+const PropertyFixture = defineFixture<ResourceProperty>(t => {});
 
 export const ResourceReferenceFixture = defineFixture<ResourceReference>(t => {
 	t.referenceType.asString();
@@ -25,7 +23,7 @@ export const ResourceReferenceFixture = defineFixture<ResourceReference>(t => {
 	t.field.asString();
 });
 export const ResourcePropertyFixture = defineFixture<ResourceProperty>(t => {});
-const ResourcePropertiesFixture = defineFixture<ResourceProperties>(t => {});
+const ResourceSchemaFixture = defineFixture<ResourceSchema>(t => {});
 const numberToName = (num: number) => {
 	const names = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 	return names[num];
@@ -37,11 +35,11 @@ export const NewResourceFixture = defineFixture<NewResource>(t => {
 });
 export const ResourceFixture = defineFixture<Resource>(t => {
 	t.extends(NewResourceFixture);
-	t.id?.asString();
+	t.id?.as(() => new Xid().toString());
 });
 
 export const ResourceFixtureBuilder = (resource: Partial<NewResource>) => {
-	const properties = ResourcePropertiesFixture.create({
+	const resourceSchema = ResourceSchemaFixture.create({
 		properties: {
 			field: { type: 'string' },
 		},
@@ -52,10 +50,10 @@ export const ResourceFixtureBuilder = (resource: Partial<NewResource>) => {
 	// 	schema: { type: 'string' },
 	// 	required: true,
 	// });
-	const fixture = NewResourceFixture.create({ ...resource, properties });
+	const fixture = NewResourceFixture.create({ ...resource, resourceSchema });
 	return {
-		withProperties(properties: ResourceProperties) {
-			fixture.properties = properties;
+		withSchema(schema: Partial<ResourceSchema>) {
+			fixture.resourceSchema = schema;
 			return this;
 		},
 		withReferences(references: Record<string, ResourceReference>) {
@@ -63,7 +61,7 @@ export const ResourceFixtureBuilder = (resource: Partial<NewResource>) => {
 			return this;
 		},
 		build(): Resource {
-			return fixture;
+			return fixture as Resource;
 		},
 	};
 };

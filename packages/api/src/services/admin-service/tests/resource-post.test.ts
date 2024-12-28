@@ -18,7 +18,7 @@ describe('Create Resource', () => {
 		console.log('*** post resource test: dbName', process.env.DB_DATABASE_NAME);
 		const dbConfig = inject('pgConfig');
 		dbConfig.database = process.env.DB_DATABASE_NAME;
-		sql = postgres({ ...dbConfig, transform: postgres.camel });
+		sql = postgres({ ...dbConfig, port: Number(dbConfig.port), transform: postgres.camel });
 
 		[service] = await sql<
 			Service[]
@@ -31,12 +31,12 @@ describe('Create Resource', () => {
 		await sql`Drop table if exists user_submissions`;
 		console.log('*** dropped submissions table');
 		resourceFixture = ResourceFixtureBuilder({ resourceName: 'user', serviceId: service.id })
-			.withProperties({
-				properties:{
-					name: {type: 'string'},
-					password: {type: 'string'},
+			.withSchema({
+				properties: {
+					name: { type: 'string' },
+					password: { type: 'string' },
 				},
-				required: ['password']
+				required: ['password'],
 			})
 			.build();
 	});

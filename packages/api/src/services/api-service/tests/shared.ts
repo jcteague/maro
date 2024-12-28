@@ -6,6 +6,7 @@ import { NewServiceFixture, ResourceFixtureBuilder } from '~/test-config/fixture
 import adminService from '~/services/admin-service/app.js';
 import dbPlugin from '~/plugins/database-plugin.js';
 import { envSchema } from '~/env.js';
+import { log } from 'console';
 
 export async function createService(urlPrefix = 'test') {
 	console.log('*** starting up new fastify app for service');
@@ -21,10 +22,28 @@ export async function createService(urlPrefix = 'test') {
 		service.id = serviceId;
 
 		const resources: Resource[] = [
-			ResourceFixtureBuilder({ serviceId }).build(),
-			ResourceFixtureBuilder({ serviceId }).build(),
+			ResourceFixtureBuilder({ serviceId })
+				.withSchema({
+					properties: {
+						field: { type: 'string' },
+					},
+
+					additionalProperties: false,
+				})
+				.build(),
+			ResourceFixtureBuilder({ serviceId })
+				.withSchema({
+					properties: {
+						field: { type: 'string' },
+					},
+
+					additionalProperties: false,
+				})
+				.build(),
 		];
+
 		for (const resource of resources) {
+			log('*** service resource', resource);
 			const response = await adminApp.inject({ method: 'POST', url: '/resource', body: resource });
 			console.log('*** resource post response', response.body);
 
@@ -53,7 +72,7 @@ export async function createTaskService(urlPrefix = 'tasks') {
 	service.id = serviceId;
 
 	const userResource = ResourceFixtureBuilder({ serviceId, resourceName: 'user' })
-		.withProperties({
+		.withSchema({
 			properties: {
 				firstName: { type: 'string' },
 				lastName: { type: 'string' },
@@ -69,7 +88,7 @@ export async function createTaskService(urlPrefix = 'tasks') {
 		})
 		.build();
 	const taskResource = ResourceFixtureBuilder({ serviceId, resourceName: 'task' })
-		.withProperties({
+		.withSchema({
 			required: ['title', 'completed', 'assignedTo'],
 			properties: {
 				title: { type: 'string' },

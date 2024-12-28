@@ -16,7 +16,7 @@ describe('api submission put', async () => {
 		cleanupInit = cleanup;
 		const dbConfig = inject('pgConfig');
 		dbConfig.database = process.env.DB_DATABASE_NAME as string;
-		sql = postgres({ ...dbConfig, transform: postgres.camel });
+		sql = postgres({ ...dbConfig, port: Number(dbConfig.port), transform: postgres.camel });
 		resource = resources[0];
 
 		app = await buildApp();

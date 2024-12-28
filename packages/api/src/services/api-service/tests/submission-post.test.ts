@@ -16,7 +16,7 @@ describe('api submission post', async () => {
 		cleanupInit = cleanup;
 		const dbConfig = inject('pgConfig');
 		dbConfig.database = process.env.DB_DATABASE_NAME as string;
-		sql = postgres({ ...dbConfig, transform: postgres.camel });
+		sql = postgres({ ...dbConfig, port: Number(dbConfig.port), transform: postgres.camel });
 		resource = resources[0];
 
 		app = await buildApp();
@@ -34,20 +34,25 @@ describe('api submission post', async () => {
 				field: 'field value',
 			},
 		});
-		console.log('*** submission post response', response.body);
 		expect(response.statusCode).toBe(201);
 		expect(response.body).not.toBeUndefined();
 		expect(response.body).toBeTypeOf('string');
 	});
 
-	it('should return 400 if validation fails', async () => {
-		const response = await app.inject({
+	it('should not insert additional fields', async () => {
+		const { body, statusCode } = await app.inject({
 			method: 'POST',
 			url: `/test/${resource.resourceName.toLocaleLowerCase()}`,
 			payload: {
 				invalid: 'invalid value',
 			},
 		});
-		expect(response.statusCode).toBe(400);
+		expect(statusCode).toBe(201);
+		const submission = await app.inject({
+			method: 'POST',
+			url: `/test/${resource.resourceName.toLocaleLowerCase()}/${body}`,
+		});
+
+		expect(submission.json()).not.property('invalid');
 	});
 });

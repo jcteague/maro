@@ -6,7 +6,7 @@ declare module 'vitest' {
 	export interface ProvidedContext {
 		pgConfig: {
 			host: string;
-			port: number;
+			port: string;
 			username: string;
 			password: string;
 			database: string | undefined;

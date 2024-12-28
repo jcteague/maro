@@ -8,7 +8,7 @@ describe('nested route submissions', () => {
 
 	let resources: Resource[];
 	let cleanupService: () => Promise<void>;
-	let data;
+	let data: { user1Id: string; task1Id: string; user2Id?: string; task2Id?: string };
 	beforeAll(async () => {
 		const { resources: createdResources, cleanup } = await createTaskService(urlPrefix);
 		cleanupService = cleanup;

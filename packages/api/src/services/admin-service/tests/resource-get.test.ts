@@ -5,10 +5,12 @@ import { inject } from 'vitest';
 import {
 	NewResourceFixture,
 	NewServiceFixture,
+	ResourceFixture,
 	ResourceFixtureBuilder,
 } from '~/test-config/fixtures.js';
 import { schema } from '~/db/pg/schema.js';
 import { truncateTables } from '~/test-config/shared.js';
+import type { Resource } from '~/db/pg/index.js';
 
 describe('Get Resource', () => {
 	let app: FastifyInstance;
@@ -19,7 +21,7 @@ describe('Get Resource', () => {
 
 		const dbConfig = inject('pgConfig');
 		dbConfig.database = process.env.DB_DATABASE_NAME;
-		sql = postgres({ ...dbConfig, transform: postgres.camel });
+		sql = postgres({ ...dbConfig, port: Number(dbConfig.port), transform: postgres.camel });
 		const serviceInsert =
 			await sql`INSERT INTO services ${sql(NewServiceFixture.create())} RETURNING *`;
 		serviceId = serviceInsert[0].id;
@@ -38,15 +40,21 @@ describe('Get Resource', () => {
 		expect(response.statusCode).toBe(404);
 	});
 	it('should return 200 with valid id', async () => {
-		const resource = ResourceFixtureBuilder({ serviceId }).build();
+		const resource = NewResourceFixture.create({
+			serviceId,
+			resourceSchema: { properties: { field: { type: 'string' } } },
+		});
 
-		const insert = await sql`INSERT INTO resources ${sql(resource)} RETURNING *`;
-		const url = `/resource/${insert[0].id}`;
+		const [newResource] = await sql`INSERT INTO resources ${sql(resource)} RETURNING *`;
+		const url = `/resource/${newResource.id}`;
+		console.log({ newResource });
 
 		const response = await app.inject({
 			method: 'GET',
 			url,
 		});
+		console.log('insert response', response);
+
 		expect(response.statusCode).toBe(200);
 	});
 });

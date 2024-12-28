@@ -20,7 +20,7 @@ describe('Put Resource', () => {
 	beforeAll(async () => {
 		const dbConfig = inject('pgConfig');
 		dbConfig.database = process.env.DB_DATABASE_NAME;
-		sql = postgres({ ...dbConfig, transform: postgres.camel });
+		sql = postgres({ ...dbConfig, port: Number(dbConfig.port), transform: postgres.camel });
 		service = (
 			await sql<Service[]>`insert into services ${sql(NewServiceFixture.create())} returning *`
 		)[0];
@@ -38,9 +38,7 @@ describe('Put Resource', () => {
 			// 	}
 			// })
 			.build();
-		const resource = (
-			await sql`INSERT INTO resources ${sql(resourceFixture)} RETURNING *`
-		)[0];
+		const resource = (await sql`INSERT INTO resources ${sql(resourceFixture)} RETURNING *`)[0];
 		resource.title = 'new title';
 
 		const response = await app.inject({
@@ -53,8 +51,7 @@ describe('Put Resource', () => {
 		expect(updatedResource.title).toBe('new title');
 	});
 	it('should return 404 if service not found', async () => {
-		const resourceFixture = ResourceFixtureBuilder({ serviceId: service.id })
-			.build();
+		const resourceFixture = ResourceFixtureBuilder({ serviceId: service.id }).build();
 		const resourceInsert = await sql<
 			Resource[]
 		>`INSERT INTO resources ${sql(resourceFixture)} RETURNING *`;

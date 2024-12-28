@@ -8,7 +8,10 @@ export const truncateTables = async (sql: Sql) => {
 	await sql`TRUNCATE resources, services CASCADE`.simple();
 };
 
-export const runMigrations = async (database: string, config: Record<string, string>) => {
+export const runMigrations = async (
+	database: string,
+	config: Record<string, string | undefined>,
+) => {
 	const migrationConfig = {
 		config: { ...config, database },
 		dir: 'migrations',

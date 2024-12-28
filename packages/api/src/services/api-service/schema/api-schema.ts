@@ -56,7 +56,8 @@ export const submissionPostSchema = (resource: Resource) => {
 };
 export const submissionPutSchema = (resource: Resource) => {
 	const body = structuredClone(submissionBodySchema(resource));
-	body.properties = { ...body.properties, id: { type: 'string' } };
+	body.properties = body.properties || {};
+	body.properties.id = { type: 'string' }; // = { ...body.properties, id: { type: 'string' } };
 	body.required?.push('id');
 	console.log('*** submission put body schema', body);
 
@@ -119,9 +120,9 @@ export const submissionNestedResourceSchema = (resource: Resource) => {
 
 const submissionBodySchema = (resource: Resource) => {
 	const schema = {
-		$id: resource.properties.$id ?? `${resource.resourceName}`,
+		$id: resource.resourceSchema.$id ?? `${resource.resourceName}`,
 		type: 'object',
-		...resource.properties,
+		...resource.resourceSchema,
 	};
 	return schema;
 };
@@ -129,7 +130,7 @@ const submissionBodySchema = (resource: Resource) => {
 export const submissionResponseSchema = (resource: Resource) => {
 	const dataSchema: JsonSchema = {
 		type: 'object',
-		...resource.properties,
+		...resource.resourceSchema,
 	};
 	dataSchema.properties = {
 		...dataSchema.properties,
