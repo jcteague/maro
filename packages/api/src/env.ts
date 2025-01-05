@@ -39,6 +39,10 @@ export const envSchema = {
 			type: 'string',
 			default: 'info',
 		},
+		PLUGIN_FOLDER: {
+			type: 'string',
+			default: './plugins'
+		},
 
 		PORT: {
 			type: 'number',

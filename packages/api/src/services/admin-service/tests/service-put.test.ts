@@ -23,7 +23,7 @@ describe('Put Service', () => {
 	it('should update the service', async () => {
 		const serviceInsert =
 			await sql`INSERT INTO services ${sql(NewServiceFixture.create())} RETURNING *`;
-		// console.log('*** serviceInsert', serviceInsert);
+		
 		service = serviceInsert[0] as Service;
 
 		const response = await app.inject({
@@ -38,7 +38,7 @@ describe('Put Service', () => {
 	it('should return 404 if service not found', async () => {
 		const serviceInsert =
 			await sql`INSERT INTO services ${sql(NewServiceFixture.create())} RETURNING *`;
-		// console.log('*** serviceInsert', serviceInsert);
+		
 		service = serviceInsert[0] as Service;
 		service.id = 'invalid-id';
 

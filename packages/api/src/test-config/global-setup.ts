@@ -18,11 +18,9 @@ declare module 'vitest' {
 let pgContainer: StartedPostgreSqlContainer;
 
 export default async function setup({ provide }) {
-	console.log('*** setup');
-
+	
 	console.log('setup: setting up postgres container');
 	pgContainer = await new PostgreSqlContainer().start();
-	console.log('setup: container started');
 	process.env.DB_HOST = pgContainer.getHost();
 	process.env.DB_PORT = pgContainer.getPort().toString();
 	process.env.DB_USER = pgContainer.getUsername();

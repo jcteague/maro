@@ -45,7 +45,7 @@ export class PgServiceRepository implements ServiceRepository {
 				.where(eq(schema.services.id, id))
 				.returning();
 			this.log.trace(updatedService, 'updated service');
-			console.log('*** service updated', updatedService);
+			
 			if (updatedService.length === 0) {
 				this.log.error({ id }, 'Service not found');
 				return undefined;

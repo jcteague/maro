@@ -6,10 +6,9 @@ import { NewServiceFixture, ResourceFixtureBuilder } from '~/test-config/fixture
 import adminService from '~/services/admin-service/app.js';
 import dbPlugin from '~/plugins/database-plugin.js';
 import { envSchema } from '~/env.js';
-import { log } from 'console';
 
 export async function createService(urlPrefix = 'test') {
-	console.log('*** starting up new fastify app for service');
+	
 	const adminApp = Fastify();
 	await adminApp.register(fastifyEnv, { schema: envSchema, dotenv: true });
 	await adminApp.register(dbPlugin);
@@ -43,9 +42,9 @@ export async function createService(urlPrefix = 'test') {
 		];
 
 		for (const resource of resources) {
-			log('*** service resource', resource);
+			
 			const response = await adminApp.inject({ method: 'POST', url: '/resource', body: resource });
-			console.log('*** resource post response', response.body);
+			
 
 			resource.id = response.body;
 		}
@@ -60,7 +59,6 @@ export async function createService(urlPrefix = 'test') {
 }
 
 export async function createTaskService(urlPrefix = 'tasks') {
-	console.log('*** starting up new fastify app for service with related columns');
 	const adminApp = Fastify();
 	await adminApp.register(fastifyEnv, { schema: envSchema, dotenv: true });
 	await adminApp.register(dbPlugin);

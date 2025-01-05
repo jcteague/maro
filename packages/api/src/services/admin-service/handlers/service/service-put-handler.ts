@@ -26,8 +26,6 @@ export const updateServiceHandler = async (
 		log.trace(updatedService, 'updated service');
 		return reply.code(200).send(updatedService);
 	} catch (err) {
-		console.log('*** put error', err);
-
 		log.error(err);
 		return reply.code(500).send('error');
 	}

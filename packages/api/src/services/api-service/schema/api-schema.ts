@@ -43,8 +43,7 @@ export const submissionListSchema = (resource: Resource) => {
 	};
 };
 export const submissionPostSchema = (resource: Resource) => {
-	console.log('*** post body schema', submissionBodySchema(resource));
-
+	
 	return {
 		body: submissionBodySchema(resource),
 		response: {
@@ -59,7 +58,7 @@ export const submissionPutSchema = (resource: Resource) => {
 	body.properties = body.properties || {};
 	body.properties.id = { type: 'string' }; // = { ...body.properties, id: { type: 'string' } };
 	body.required?.push('id');
-	console.log('*** submission put body schema', body);
+	
 
 	return {
 		body,

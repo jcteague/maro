@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyPluginOptions, RegisterOptions } from 'fas
 
 import type { ServiceWithResources } from '~/db/pg/index.js';
 import { generateServiceRoutes } from './routes/api-routes.js';
+import { loadPlugins } from './plugin-registraion/load-plugins.js';
 
 const generateServices = (app: FastifyInstance) => async (service: ServiceWithResources) => {
 	const opts: RegisterOptions = {};
@@ -15,8 +16,10 @@ const generateServices = (app: FastifyInstance) => async (service: ServiceWithRe
 
 export default async function apiApp(app: FastifyInstance, opts: FastifyPluginOptions) {
 	app.log.trace('Registering admin routes');
+	await loadPlugins(app);
 	const services = await app.serviceRepository.getServicesWithResources();
 	app.log.trace(services, 'services');
 	await Promise.all(services.map(generateServices(app)));
+	await app.pluginRegistry.registerAPIServices(app);
 	console.log(app.printRoutes());
 }

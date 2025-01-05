@@ -1,4 +1,4 @@
-import { beforeEach, beforeAll, Suite } from 'vitest';
+import { beforeEach, beforeAll, type Suite } from 'vitest';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import postgres, { type Sql } from 'postgres';
 import { inject } from 'vitest';
@@ -24,7 +24,6 @@ beforeAll(async (context: ExtendedSuite | ExtendedFile) => {
 	await runMigrations(dbName, dbConfig);
 });
 afterAll(async (context: ExtendedSuite | ExtendedFile) => {
-	console.log('*** teardown: db name', context.dbName);
 	const dbConfig = inject('pgConfig');
 	const connection = inject('pgConnectionUri');
 	const sql = postgres(connection);

@@ -17,7 +17,7 @@ describe('Get Resource', () => {
 	let sql: Sql;
 	let serviceId: string;
 	beforeAll(async context => {
-		console.log('*** get resource test: dbName', process.env.DB_DATABASE_NAME);
+		
 
 		const dbConfig = inject('pgConfig');
 		dbConfig.database = process.env.DB_DATABASE_NAME;

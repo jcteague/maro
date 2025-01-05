@@ -35,7 +35,7 @@ describe('api submission get', async () => {
 			method: 'GET',
 			url: `/test/${resource.resourceName.toLocaleLowerCase()}/${submissionId}`,
 		});
-		console.log('*** submission get response', response.body);
+		
 		expect(response.statusCode).toBe(200);
 		expect(response.json().data.field).toBe('field value');
 	});
@@ -44,7 +44,7 @@ describe('api submission get', async () => {
 			method: 'GET',
 			url: `/test/${resource.resourceName.toLocaleLowerCase()}/invalid-id`,
 		});
-		console.log('*** submission get response', response.body);
+	
 		expect(response.statusCode).toBe(404);
 	});
 });

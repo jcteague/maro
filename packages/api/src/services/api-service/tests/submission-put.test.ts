@@ -37,13 +37,11 @@ describe('api submission put', async () => {
 		});
 
 		payload.id = submission.body;
-		console.log('*** update payload', payload);
 		const update = await app.inject({
 			method: 'put',
 			url: `/test/${resource.resourceName.toLocaleLowerCase()}`,
 			payload,
 		});
-		console.log('*** update respnse', update);
 
 		expect(update.statusCode).toBe(200);
 		const savedSubmission = sql`select * from `;

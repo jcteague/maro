@@ -25,7 +25,6 @@ describe('nested route submissions', () => {
 			method: 'GET',
 			url: `/${urlPrefix}/user/${data.user1Id}/tasks`,
 		});
-		console.log('*** response', response.body);
 
 		expect(response.statusCode).toBe(200);
 		expect(response.json().length).toBe(2);
@@ -35,7 +34,7 @@ describe('nested route submissions', () => {
 			method: 'GET',
 			url: `/${urlPrefix}/task/${data.task1Id}/assignedUser`,
 		});
-		console.log('*** response', response.body);
+		
 
 		expect(response.statusCode).toBe(200);
 	});

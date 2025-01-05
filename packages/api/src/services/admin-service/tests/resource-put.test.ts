@@ -55,7 +55,7 @@ describe('Put Resource', () => {
 		const resourceInsert = await sql<
 			Resource[]
 		>`INSERT INTO resources ${sql(resourceFixture)} RETURNING *`;
-		// console.log('*** serviceInsert', serviceInsert);
+		
 		const resource = resourceInsert[0];
 
 		resource.id = 'invalid-id';

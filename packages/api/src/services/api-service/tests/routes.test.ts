@@ -34,7 +34,7 @@ describe('api routes', () => {
 		console.log(app.printRoutes());
 		const [resource1, resource2] = resources;
 		const resourceName = resource1.resourceName.toLocaleLowerCase();
-		console.log('*** resource1', resource1.resourceName);
+		
 		expect(app.hasRoute({ url: `/${urlPrefix}/${resourceName}`, method: 'POST' })).toBeTruthy();
 		expect(app.hasRoute({ method: 'GET', url: `/${urlPrefix}/${resourceName}/:id` })).toBeTruthy();
 		expect(app.hasRoute({ url: `/${urlPrefix}/${resourceName}`, method: 'PUT' })).toBeTruthy();

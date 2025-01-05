@@ -3,6 +3,7 @@ import path from 'node:path';
 import fastifyAutoload from '@fastify/autoload';
 import { serializerCompiler, validatorCompiler, ZodTypeProvider } from 'fastify-type-provider-zod';
 
+
 export default async function adminApp(server: FastifyInstance, opts: FastifyPluginOptions) {
 	server.log.trace('Registering admin routes');
 	server.setValidatorCompiler(validatorCompiler);

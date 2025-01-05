@@ -28,7 +28,7 @@ export const generateServiceRoutes =
 		for (const resource of service.resources) {
 			const resourceName = resource.resourceName.toLocaleLowerCase();
 			const pluralizedResourceName = pluralize(resourceName);
-			console.log(`*** creating routes for resource: ${resourceName}`);
+			
 			app.get(
 				`/${resourceName}/:id`,
 				{ schema: submissionGetByIdSchema(resource) },

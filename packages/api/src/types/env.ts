@@ -1,12 +1,13 @@
 export interface Env {
-  DB_TYPE: 'postgresql';
-  PORT: number;
-  LOG_LEVEL: string;
-  FASTIFY_CLOSE_GRACE_DELAY: number;
-  DATABASE_CONNECTION_STRING_URL: string;
-  DB_HOST: string;
-  DB_PORT: number;
-  DB_DATABASE_NAME: string;
-  DB_USER: string;
-  DB_PASS: string;
+	DATABASE_CONNECTION_STRING_URL: string;
+	DB_DATABASE_NAME: string;
+	DB_HOST: string;
+	DB_PASS: string;
+	DB_PORT: number;
+	DB_TYPE: 'postgresql';
+	DB_USER: string;
+	FASTIFY_CLOSE_GRACE_DELAY: number;
+	LOG_LEVEL: string;
+	PLUGIN_FOLDER?: string;
+	PORT: number;
 }

@@ -23,8 +23,7 @@ describe('Get Service', () => {
 		const service = NewServiceFixture.create();
 		const insert = await sql`INSERT INTO services ${sql(service)} RETURNING *`;
 		const url = `/service/${insert[0].id}`;
-		console.log('*** url', url);
-
+		
 		const response = await app.inject({
 			method: 'GET',
 			url,
