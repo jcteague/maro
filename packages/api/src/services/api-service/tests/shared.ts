@@ -8,12 +8,11 @@ import dbPlugin from '~/plugins/database-plugin.js';
 import { envSchema } from '~/env.js';
 
 export async function createService(urlPrefix = 'test') {
-	
 	const adminApp = Fastify();
 	await adminApp.register(fastifyEnv, { schema: envSchema, dotenv: true });
 	await adminApp.register(dbPlugin);
 
-	const service = NewServiceFixture.create({ urlPrefix });
+	const service = NewServiceFixture.create({ name: 'api', urlPrefix });
 	try {
 		await adminApp.register(fp(adminService));
 		const response = await adminApp.inject({ method: 'POST', url: '/service', payload: service });
@@ -21,7 +20,7 @@ export async function createService(urlPrefix = 'test') {
 		service.id = serviceId;
 
 		const resources: Resource[] = [
-			ResourceFixtureBuilder({ serviceId })
+			ResourceFixtureBuilder({ serviceId, title: 'ResourceA' })
 				.withSchema({
 					properties: {
 						field: { type: 'string' },
@@ -30,7 +29,7 @@ export async function createService(urlPrefix = 'test') {
 					additionalProperties: false,
 				})
 				.build(),
-			ResourceFixtureBuilder({ serviceId })
+			ResourceFixtureBuilder({ serviceId, title: 'ResourceB' })
 				.withSchema({
 					properties: {
 						field: { type: 'string' },
@@ -42,9 +41,7 @@ export async function createService(urlPrefix = 'test') {
 		];
 
 		for (const resource of resources) {
-			
 			const response = await adminApp.inject({ method: 'POST', url: '/resource', body: resource });
-			
 
 			resource.id = response.body;
 		}

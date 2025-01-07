@@ -9,6 +9,7 @@ const generateServices = (app: FastifyInstance) => async (service: ServiceWithRe
 	if (service.urlPrefix) {
 		opts.prefix = `/${service.urlPrefix}`;
 	}
+	await app.pluginRegistry.registerServicePlugins(app, service.name);
 	app.log.info(opts, 'service options');
 
 	return app.register(generateServiceRoutes(service), opts);
@@ -20,6 +21,6 @@ export default async function apiApp(app: FastifyInstance, opts: FastifyPluginOp
 	const services = await app.serviceRepository.getServicesWithResources();
 	app.log.trace(services, 'services');
 	await Promise.all(services.map(generateServices(app)));
-	await app.pluginRegistry.registerAPIServices(app);
+	await app.pluginRegistry.registerAPIPlugins(app);
 	console.log(app.printRoutes());
 }
