@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
-import type { PluginDefinition } from './plugin-registry.js';
+import type { PluginDefinition, RoutePluginDefinition } from './plugin-registry.js';
 
-export function registerPlugins(...plugins: PluginDefinition[]) {
+export function registerPlugins(...plugins: Array<PluginDefinition | RoutePluginDefinition>) {
 	return (app: FastifyInstance) => {
 		app.pluginRegistry.addPlugins(plugins);
 	};

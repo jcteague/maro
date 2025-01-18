@@ -1,8 +1,5 @@
 import type { FastifyInstance, FastifyPluginOptions } from 'fastify';
-import type {
-	Resource,
-	ServiceWithResources,
-} from '~/db/pg/index.js';
+import type { Resource, ServiceWithResources } from '~/db/pg/index.js';
 import pluralize from 'pluralize';
 import {
 	submissionDeleteSchema,
@@ -20,40 +17,96 @@ import { submissionListHandler } from '../handlers/submission-list-handler.js';
 import { submissionDeleteHandler } from '../handlers/submission-delete-handler.js';
 import { nestedSubmissionResourceHandler } from '../handlers/nested-submission-get-handler.js';
 import { nestedSubmissionListHandler } from '../handlers/nested-submission-list-handler.js';
+import { RouteMethods } from '../plugin-registraion/plugin-registry.js';
 
 export const generateServiceRoutes =
 	(service: ServiceWithResources) => async (app: FastifyInstance, opts: FastifyPluginOptions) => {
 		console.log('validatior compiler', app.validatorCompiler?.toString());
 		app.log.trace({ service }, 'generating service routes');
+		const pluginRegistry = app.pluginRegistry;
 		for (const resource of service.resources) {
 			const resourceName = resource.resourceName.toLocaleLowerCase();
 			const pluralizedResourceName = pluralize(resourceName);
-			
-			app.get(
-				`/${resourceName}/:id`,
-				{ schema: submissionGetByIdSchema(resource) },
-				submissionGetHandler(service, resource),
-			);
-			app.get(
-				`/${pluralizedResourceName}`,
-				{ schema: submissionListSchema(resource) },
-				submissionListHandler(service, resource),
-			);
-			app.post(
-				`/${resourceName}`,
-				{ schema: submissionPostSchema(resource) },
-				submissionPostHandler(service, resource),
-			);
-			app.put(
-				`/${resourceName}`,
-				{ schema: submissionPutSchema(resource) },
-				submissionPutHandler(service, resource),
-			);
-			app.delete(
-				`/${resourceName}/:id`,
-				{ schema: submissionDeleteSchema },
-				submissionDeleteHandler(service, resource),
-			);
+			pluginRegistry.registerResourcePlugins(app, service.name, resource.resourceName);
+
+			app.register(async (routeInstance, opts) => {
+				const route = `/${resourceName}/:id`;
+				pluginRegistry.registerRoutePlugins(
+					routeInstance,
+					service.name,
+					resource.resourceName,
+					'GET',
+					route,
+				);
+				routeInstance.get(
+					route,
+					{ schema: submissionGetByIdSchema(resource) },
+					submissionGetHandler(service, resource),
+				);
+			});
+			app.register(async (routeInstance, opts) => {
+				const route = `/${pluralizedResourceName}`;
+				pluginRegistry.registerRoutePlugins(
+					routeInstance,
+					service.name,
+					resource.resourceName,
+					'GET',
+					route,
+				);
+				routeInstance.get(
+					route,
+					{ schema: submissionListSchema(resource) },
+					submissionListHandler(service, resource),
+				);
+			});
+			app.register(async (routeInstance, opts) => {
+				const route = `/${resourceName}`;
+				pluginRegistry.registerRoutePlugins(
+					routeInstance,
+					service.name,
+					resource.resourceName,
+					'POST',
+					route,
+				);
+				routeInstance.post(
+					route,
+					{ schema: submissionPostSchema(resource) },
+					submissionPostHandler(service, resource),
+				);
+			});
+
+			app.register(async (routeInstance, opts) => {
+				const route = `/${resourceName}`;
+				pluginRegistry.registerRoutePlugins(
+					routeInstance,
+					service.name,
+					resource.resourceName,
+					'PUT',
+					route,
+				);
+				routeInstance.put(
+					route,
+					{ schema: submissionPutSchema(resource) },
+					submissionPutHandler(service, resource),
+				);
+			});
+
+			app.register(async (routeInstance, opts) => {
+				const route = `/${resourceName}/:id`;
+				pluginRegistry.registerRoutePlugins(
+					routeInstance,
+					service.name,
+					resource.resourceName,
+					'DELETE',
+					route,
+				);
+				routeInstance.delete(
+					route,
+					{ schema: submissionDeleteSchema },
+					submissionDeleteHandler(service, resource),
+				);
+			});
+
 			addNestedResourceRoutes(app, service, resource);
 		}
 	};
@@ -66,6 +119,8 @@ function addNestedResourceRoutes(
 	if (!parentResource.references) {
 		return;
 	}
+	const pluginRegistry = app.pluginRegistry;
+
 	for (const prop in parentResource.references) {
 		const reference = parentResource.references[prop];
 		const {
@@ -84,17 +139,37 @@ function addNestedResourceRoutes(
 		}
 
 		if (referenceType === 'has_many') {
-			app.get(
-				`/${resourceName}/:parentId/${routeName}`,
-				{ schema: submissionNestedListSchema(nestedResource) },
-				nestedSubmissionListHandler(service, nestedResource, reference),
-			);
+			app.register(async (routeInstance, opts) => {
+				const route = `/${resourceName}/:parentId/${routeName}`;
+				pluginRegistry.registerRoutePlugins(
+					routeInstance,
+					service.name,
+					resourceName,
+					'GET',
+					route,
+				);
+				routeInstance.get(
+					route,
+					{ schema: submissionNestedListSchema(nestedResource) },
+					nestedSubmissionListHandler(service, nestedResource, reference),
+				);
+			});
 		} else if (referenceType === 'has_one' || referenceType === 'belongs_to') {
-			app.get(
-				`/${resourceName}/:parentId/${routeName}`,
-				{ schema: submissionNestedResourceSchema(nestedResource) },
-				nestedSubmissionResourceHandler(service, nestedResource, reference),
-			);
+			app.register(async (routeInstance, opts) => {
+				const route = `/${resourceName}/:parentId/${routeName}`;
+				pluginRegistry.registerRoutePlugins(
+					routeInstance,
+					service.name,
+					resourceName,
+					'GET',
+					route,
+				);
+				routeInstance.get(
+					route,
+					{ schema: submissionNestedResourceSchema(nestedResource) },
+					nestedSubmissionResourceHandler(service, nestedResource, reference),
+				);
+			});
 		}
 	}
 }
