@@ -1,4 +1,5 @@
-import type { ResourcePluginDefinition, ResourcePluginParams } from './plugin-registry.js';
+import type { ResourcePluginDefinition, ResourcePluginParams } from "~/types/plugins.js";
+
 
 export const resourcePlugin = (params: ResourcePluginParams): ResourcePluginDefinition => {
 	return {

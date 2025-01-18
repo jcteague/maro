@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import type { PluginDefinition, RoutePluginDefinition } from './plugin-registry.js';
+import type { PluginDefinition, RoutePluginDefinition } from '~/types/plugins.js';
 
 export function registerPlugins(...plugins: Array<PluginDefinition | RoutePluginDefinition>) {
 	return (app: FastifyInstance) => {

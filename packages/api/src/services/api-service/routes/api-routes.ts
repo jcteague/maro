@@ -17,7 +17,7 @@ import { submissionListHandler } from '../handlers/submission-list-handler.js';
 import { submissionDeleteHandler } from '../handlers/submission-delete-handler.js';
 import { nestedSubmissionResourceHandler } from '../handlers/nested-submission-get-handler.js';
 import { nestedSubmissionListHandler } from '../handlers/nested-submission-list-handler.js';
-import { RouteMethods } from '../plugin-registraion/plugin-registry.js';
+import { RouteMethods } from '~/types/plugins.js';
 
 export const generateServiceRoutes =
 	(service: ServiceWithResources) => async (app: FastifyInstance, opts: FastifyPluginOptions) => {
@@ -36,8 +36,7 @@ export const generateServiceRoutes =
 					service.name,
 					resource.resourceName,
 					'GET',
-					route,
-				);
+					route);
 				routeInstance.get(
 					route,
 					{ schema: submissionGetByIdSchema(resource) },
@@ -82,8 +81,8 @@ export const generateServiceRoutes =
 					service.name,
 					resource.resourceName,
 					'PUT',
-					route,
-				);
+					route);
+					
 				routeInstance.put(
 					route,
 					{ schema: submissionPutSchema(resource) },

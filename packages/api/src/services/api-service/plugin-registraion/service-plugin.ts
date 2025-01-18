@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyPluginOptions } from 'fastify';
 
-import type { ServicePluginDefinition, ServicePluginParams } from './plugin-registry.js';
+import type { ServicePluginDefinition, ServicePluginParams } from '~/types/plugins.js';
 
 const servicePlugin = (params: ServicePluginParams): ServicePluginDefinition => {
 	return {

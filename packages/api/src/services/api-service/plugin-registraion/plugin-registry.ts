@@ -5,84 +5,29 @@ import type {
 	HTTPMethods,
 	RouteShorthandOptions,
 } from 'fastify';
-
-export type PluginInitializationFn = (
-	app: FastifyInstance,
-	options: FastifyPluginOptions,
-) => Promise<void>;
-
-export type PluginType = 'Api' | 'Service' | 'Resource' | 'Route';
-
-export interface PluginDefinition {
-	type: PluginType;
-	pluginName: string;
-	options?: FastifyPluginOptions;
-	initialize: PluginInitializationFn;
-}
-
-export type ServicePluginParams = {
-	pluginName: string;
-	appliesToService: string | string[];
-	options?: FastifyPluginOptions;
-	initialize: PluginInitializationFn;
-};
-export type ResourcePluginParams = {
-	pluginName: string;
-	appliesToService: string | string[];
-	appliesToResource: string | string[];
-	options?: FastifyPluginOptions;
-	initialize: PluginInitializationFn;
-};
-export type RouteMethods = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-
-export interface ServicePluginDefinition extends PluginDefinition {
-	appliesToService: string | string[];
-}
-export interface ResourcePluginDefinition extends PluginDefinition {
-	appliesToService: string | string[];
-	appliesToResource: string | string[];
-}
-export interface RouteMatchPluginDefinition extends PluginDefinition {
-	methods: RouteMethods[];
-	routeMatches: (route: string) => boolean;
-}
-export interface ResourceRoutePluginDefinition extends ResourcePluginDefinition {
-	methods: RouteMethods[];
-}
-export type RoutePluginDefinition = RouteMatchPluginDefinition | ResourceRoutePluginDefinition;
-
-type RouteHooks = Pick<
-	RouteShorthandOptions,
-	| 'onRequest'
-	| 'preParsing'
-	| 'preValidation'
-	| 'preHandler'
-	| 'preSerialization'
-	| 'onSend'
-	| 'onResponse'
-	| 'onTimeout'
-	| 'onError'
-	| 'onRequestAbort'
->;
-
-export type RoutePluginParams =
-	| {
-			pluginName: string;
-			appliesToService: string;
-			appliesToResource: string;
-			methods: RouteMethods[];
-			initialize: PluginInitializationFn;
-	  }
-	| {
-			pluginName: string;
-			methods: RouteMethods[];
-			routeMatches: (route: string) => boolean;
-			initialize: PluginInitializationFn;
-	  };
+import type {
+	PluginDefinition,
+	PluginType,
+	ResourcePluginDefinition,
+	ResourceRoutePluginDefinition,
+	RouteMatchPluginDefinition,
+	RouteMethods,
+	RoutePluginDefinition,
+	ServicePluginDefinition,
+} from '~/types/plugins.js';
 
 export class PluginRegistry {
 	private plugins: Map<PluginType, PluginDefinition[]> = new Map();
 	constructor(private logger: FastifyBaseLogger) {}
+	/**
+	 * Adds an array of plugins to the registry.
+	 *
+	 * @param plugins - An array of PluginDefinition objects to be added to the registry.
+	 *                  Each PluginDefinition object should have a `type` property.
+	 *                  If a plugin of the same type already exists in the registry,
+	 *                  the new plugin will be added to the existing array of plugins for that type.
+	 *                  Otherwise, a new array will be created for the type.
+	 */
 	addPlugins(plugins: PluginDefinition[]) {
 		plugins.map((pluginDef: PluginDefinition) => {
 			const type = pluginDef.type;
@@ -93,6 +38,15 @@ export class PluginRegistry {
 			}
 		});
 	}
+	/**
+	 * Registers API plugins with the provided Fastify instance.
+	 *
+	 * This method retrieves all plugins of type 'Api' from the internal plugin registry,
+	 * logs them for tracing purposes, and then registers each plugin with the Fastify instance.
+	 *
+	 * @param {FastifyInstance} app - The Fastify instance to register the plugins with.
+	 * @returns {Promise<void>} A promise that resolves when all plugins have been registered.
+	 */
 	async registerAPIPlugins(app: FastifyInstance) {
 		const apiPlugins = (this.plugins.get('Api') ?? []).filter(plugin => plugin.type === 'Api');
 		this.logger.trace(apiPlugins, 'API plugins');
@@ -101,6 +55,13 @@ export class PluginRegistry {
 		}
 	}
 
+	/**
+	 * Registers service-specific plugins for a given Fastify application instance.
+	 *
+	 * @param app - The Fastify application instance to register the plugins with.
+	 * @param serviceName - The name of the service for which the plugins should be registered.
+	 * @returns A promise that resolves when all applicable plugins have been registered.
+	 */
 	async registerServicePlugins(app: FastifyInstance, serviceName: string) {
 		const servicePlugins = (this.plugins.get('Service') ?? []) as ServicePluginDefinition[];
 		const applicablePlugins = servicePlugins.filter(appliesToService(serviceName));
@@ -109,6 +70,15 @@ export class PluginRegistry {
 			await app.register(initialize, options || {});
 		}
 	}
+	/**
+	 * Registers resource plugins for a given service and resource.
+	 *
+	 * @param app - The Fastify instance to register the plugins with.
+	 * @param serviceName - The name of the service for which the plugins are being registered.
+	 * @param resourceName - The name of the resource for which the plugins are being registered.
+	 *
+	 * @returns A promise that resolves when all applicable plugins have been registered.
+	 */
 	async registerResourcePlugins(app: FastifyInstance, serviceName: string, resourceName: string) {
 		this.logger.debug({ serviceName, resourceName }, 'Registering resource plugins');
 		const resourcePlugins = (this.plugins.get('Resource') as ResourcePluginDefinition[]) || [];
@@ -121,6 +91,16 @@ export class PluginRegistry {
 			await app.register(initialize, options || {});
 		}
 	}
+	/**
+	 * Registers route plugins for a given route in the Fastify application.
+	 *
+	 * @param app - The Fastify instance to register the plugins with.
+	 * @param serviceName - The name of the service to which the route belongs.
+	 * @param resourceName - The name of the resource to which the route belongs.
+	 * @param method - The HTTP method of the route.
+	 * @param route - The route path.
+	 * @returns A promise that resolves when all applicable plugins have been registered.
+	 */
 	async registerRoutePlugins(
 		app: FastifyInstance,
 		serviceName: string,
