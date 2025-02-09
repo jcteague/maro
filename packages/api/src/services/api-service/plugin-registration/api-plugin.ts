@@ -1,6 +1,5 @@
 import type { FastifyInstance, FastifyPluginOptions } from 'fastify';
-import type { PluginDefinition } from '~/types/plugins.js';
-
+import type { PluginDefinition } from '../../../types/plugins.js';
 
 export type ServicePluginRegistrationParams = {
 	pluginName: string;

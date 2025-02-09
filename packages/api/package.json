@@ -4,6 +4,18 @@
 	"description": "",
 	"main": "dist/index.js",
 	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		},
+
+		"./plugin-registration": {
+			"import": "./dist/services/api-service/plugin-registration/index.js",
+			"types": "./dist/services/api-service/plugin-registration/index.d.ts"
+		}
+	},
+
 	"scripts": {
 		"build": "tsc && tsc-alias",
 		"dev": "tsc && (concurrently \"tsc -w\" \"tsc-alias -w\")",

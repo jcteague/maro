@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import module from 'node:module';
+import path from 'node:path';
 import { PluginRegistry } from './plugin-registry.js';
 declare module 'fastify' {
 	interface FastifyInstance {
@@ -23,15 +24,19 @@ export const loadPlugins = async (app: FastifyInstance) => {
 	const logger = app.log.child({ module: 'plugin-registration' });
 	logger.trace('Loading plugins');
 	app.decorate('pluginRegistry', new PluginRegistry(logger));
-	logger.debug(module, 'module');
+
+	console.log('*** module', process.cwd());
 	const pluginFolder = app.config.PLUGIN_FOLDER;
-	logger.debug(pluginFolder, 'plugin folder');
+
 	if (!pluginFolder) {
 		logger.info('plugin folder location not set');
 		return;
 	}
 	try {
-		const registeredPlugins = await import(pluginFolder);
+		const rootDir = process.cwd();
+		const pluginPath = path.resolve(rootDir, pluginFolder);
+		logger.debug(pluginPath, 'plugin folder');
+		const registeredPlugins = await import(pluginPath);
 		const plugin = registeredPlugins.default;
 		console.log('*** plugin', plugin);
 		await plugin(app);
@@ -40,3 +45,4 @@ export const loadPlugins = async (app: FastifyInstance) => {
 		logger.error(err, 'Plugins not loaded');
 	}
 };
+///Users/johnteague/my-stuff/maro/examples/plugin-sample/src/plugins/index.js

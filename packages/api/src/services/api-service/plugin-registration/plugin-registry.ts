@@ -64,9 +64,12 @@ export class PluginRegistry {
 	 */
 	async registerServicePlugins(app: FastifyInstance, serviceName: string) {
 		const servicePlugins = (this.plugins.get('Service') ?? []) as ServicePluginDefinition[];
+
 		const applicablePlugins = servicePlugins.filter(appliesToService(serviceName));
+		this.logger.trace({ applicablePlugins, serviceName }, 'service plugins');
 		for (const { initialize, options, pluginName } of applicablePlugins) {
 			initialize[Symbol.for('fastify.display-name')] = pluginName;
+			this.logger.debug(`registering service plugin: ${pluginName}`);
 			await app.register(initialize, options || {});
 		}
 	}
