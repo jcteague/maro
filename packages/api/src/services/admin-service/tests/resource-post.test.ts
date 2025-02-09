@@ -6,7 +6,7 @@ import { buildApp } from '~/app.js';
 import type { Resource, Service } from '~/db/pg/index.js';
 import { NewServiceFixture, ResourceFixtureBuilder } from '~/test-config/fixtures.js';
 import { truncateTables } from '~/test-config/shared.js';
-
+import Fastify from 'fastify';
 const createResourceFixture = (sql: Sql) => {};
 
 describe('Create Resource', () => {
@@ -23,7 +23,7 @@ describe('Create Resource', () => {
 			Service[]
 		>`insert into services ${sql(NewServiceFixture.create())} returning *`;
 
-		app = await buildApp();
+		app = await buildApp(Fastify());
 	});
 	beforeEach(async () => {
 		await sql`Drop table if exists user_submissions`;

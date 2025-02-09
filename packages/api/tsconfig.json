@@ -6,7 +6,8 @@
 			"~/*": ["./src/*"]
 		},
 		"strict": true,
-		"strictNullChecks": true
+		"strictNullChecks": true,
+		"types": ["vitest/globals"]
 	},
 	"extends": "@maro/tsconfig/tsconfig.json",
 	"include": ["./src/**/*"]

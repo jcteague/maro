@@ -2,6 +2,8 @@ import type { FastifyInstance } from 'fastify';
 import type { Resource } from '~/db/pg/index.js';
 import { createTaskService } from './shared.js';
 import { buildApp } from '~/app.js';
+import Fastify from 'fastify'; // Added line
+
 const urlPrefix = 'test';
 describe('nested route submissions', () => {
 	let taskApp: FastifyInstance;
@@ -13,7 +15,7 @@ describe('nested route submissions', () => {
 		const { resources: createdResources, cleanup } = await createTaskService(urlPrefix);
 		cleanupService = cleanup;
 		resources = createdResources;
-		taskApp = await buildApp();
+		taskApp = await buildApp(Fastify());
 		data = await createData(taskApp);
 	});
 	afterAll(async () => {

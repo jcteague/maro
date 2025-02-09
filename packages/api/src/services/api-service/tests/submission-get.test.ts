@@ -3,6 +3,7 @@ import { createService } from './shared.js';
 import type { FastifyInstance } from 'fastify';
 import type { Sql } from 'postgres';
 import type { Resource } from '~/db/pg/index.js';
+import Fastify from 'fastify';
 
 describe('api submission get', async () => {
 	let app: FastifyInstance;
@@ -15,7 +16,7 @@ describe('api submission get', async () => {
 		const { service, resources, cleanup } = await createService();
 		resource = resources[0];
 		cleanupInit = cleanup;
-		app = await buildApp();
+		app = await buildApp(Fastify());
 		const response = await app.inject({
 			method: 'POST',
 			url: `/test/${resource.resourceName.toLocaleLowerCase()}`,

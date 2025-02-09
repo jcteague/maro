@@ -7,7 +7,10 @@ import { envSchema } from './env.js';
 import path from 'node:path';
 import adminApp from './services/admin-service/app.js';
 import apiApp from './services/api-service/app.js';
+import { fileURLToPath } from 'node:url';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 /**
  * Do not use NODE_ENV to determine what logger (or any env related feature) to use
  * @see {@link https://www.youtube.com/watch?v=HMM7GJC5E2o}
@@ -31,22 +34,14 @@ function getLoggerOptions() {
 	return { level: process.env.LOG_LEVEL ?? 'silent' };
 }
 
-const app: FastifyInstance = Fastify({
-	logger: getLoggerOptions(),
-	ajv: {
-		customOptions: {
-			coerceTypes: 'array', // change type of data to match type keyword
-			removeAdditional: 'all', // Remove additional body properties
-		},
-	},
-});
-export const buildApp = async () => {
+
+export const buildApp = async (app: FastifyInstance) => {
 	await app.register(fastifyEnv, { schema: envSchema, dotenv: true });
 
 	await app.register(sensible, { sharedSchemaId: 'HttpError' });
 
 	await app.register(fastifyAutoload, {
-		dir: path.join(import.meta.dirname, 'plugins'),
+		dir: path.join(__dirname, 'plugins'),
 	});
 	await app.register(fp(apiApp));
 	await app.register(fp(adminApp));

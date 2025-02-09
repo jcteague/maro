@@ -4,6 +4,7 @@ import { inject } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { truncateTables } from '~/test-config/shared.js';
 import postgres, { type Sql } from 'postgres';
+import Fastify from 'fastify';
 
 describe('Service Post', () => {
 	let app: FastifyInstance;
@@ -12,7 +13,7 @@ describe('Service Post', () => {
 		const dbConfig = inject('pgConfig');
 		dbConfig.database = process.env.DB_DATABASE_NAME;
 		sql = postgres({ ...dbConfig, port: Number(dbConfig.port), transform: postgres.camel });
-		app = await buildApp();
+		app = await buildApp(Fastify());
 	});
 	afterAll(async () => {
 		await sql.end();

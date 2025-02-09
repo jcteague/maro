@@ -5,6 +5,7 @@ import type { Sql } from 'postgres';
 import type { Resource } from '~/db/pg/index.js';
 import postgres from 'postgres';
 import { buildApp } from '~/app.js';
+import Fastify from 'fastify';
 
 describe('api submission put', async () => {
 	let app: FastifyInstance;
@@ -19,7 +20,7 @@ describe('api submission put', async () => {
 		sql = postgres({ ...dbConfig, port: Number(dbConfig.port), transform: postgres.camel });
 		resource = resources[0];
 
-		app = await buildApp();
+		app = await buildApp(Fastify());
 	});
 	afterAll(async () => {
 		await sql.end();

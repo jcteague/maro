@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance } from 'fastify';
 import { buildApp } from '~/app.js';
 import postgres, { type Sql } from 'postgres';
 import { inject } from 'vitest';
@@ -14,7 +14,7 @@ describe('Put Service', () => {
 		const dbConfig = inject('pgConfig');
 		dbConfig.database = process.env.DB_DATABASE_NAME;
 		sql = postgres({ ...dbConfig, port: Number(dbConfig.port), transform: postgres.camel });
-		app = await buildApp();
+		app = await buildApp(Fastify());
 	});
 	afterAll(async () => {
 		await sql.end();
@@ -23,7 +23,7 @@ describe('Put Service', () => {
 	it('should update the service', async () => {
 		const serviceInsert =
 			await sql`INSERT INTO services ${sql(NewServiceFixture.create())} RETURNING *`;
-		
+
 		service = serviceInsert[0] as Service;
 
 		const response = await app.inject({
@@ -38,7 +38,7 @@ describe('Put Service', () => {
 	it('should return 404 if service not found', async () => {
 		const serviceInsert =
 			await sql`INSERT INTO services ${sql(NewServiceFixture.create())} RETURNING *`;
-		
+
 		service = serviceInsert[0] as Service;
 		service.id = 'invalid-id';
 

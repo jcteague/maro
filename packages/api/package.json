@@ -2,17 +2,18 @@
 	"name": "@maro/api",
 	"version": "1.0.0",
 	"description": "",
-	"main": "index.js",
+	"main": "dist/index.js",
 	"type": "module",
 	"scripts": {
-		"build": "tsc",
-		"dev": "tsx watch src/server.ts --exclude **/*.test.ts --env-file .env",
+		"build": "tsc && tsc-alias",
+		"dev": "tsc && (concurrently \"tsc -w\" \"tsc-alias -w\")",
 		"test": "vitest",
 		"migrate": "ley",
 		"db:generate": "drizzle-kit generate --config ./src/db/pg/drizzle.config.ts",
 		"db:migrate": "drizzle-kit migrate  --config ./src/db/pg/drizzle.config.ts",
 		"db:push": "drizzle-kit push  --config ./src/db/pg/drizzle.config.ts"
 	},
+
 	"keywords": [],
 	"author": "",
 	"license": "ISC",
@@ -33,6 +34,7 @@
 		"pino-pretty": "^12.0.0",
 		"pluralize": "^8.0.0",
 		"postgres": "^3.4.4",
+		"tsc-alias": "^1.8.10",
 		"xid-ts": "^1.1.4",
 		"zod": "^3.23.8"
 	},
@@ -42,6 +44,7 @@
 		"@types/node": "^22.9.0",
 		"@vitest/coverage-v8": "2.1.4",
 		"@vitest/ui": "2.1.4",
+		"concurrently": "^9.1.2",
 		"drizzle-kit": "^0.24.2",
 		"efate": "^1.5.1",
 		"ley": "^0.8.1",

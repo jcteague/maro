@@ -1,4 +1,4 @@
-import type { FastifyInstance, HTTPMethods } from 'fastify';
+import Fastify, { type FastifyInstance } from 'fastify';
 import { buildApp } from '~/app.js';
 import postgres, { type Sql } from 'postgres';
 import { inject } from 'vitest';
@@ -22,7 +22,7 @@ describe('api routes', () => {
 		const { resources: createdResources, cleanup } = await createService(urlPrefix);
 		cleanupService = cleanup;
 		resources = createdResources;
-		app = await buildApp();
+		app = await buildApp(Fastify());
 	});
 	afterAll(async () => {
 		cleanupService();
@@ -34,7 +34,7 @@ describe('api routes', () => {
 		console.log(app.printRoutes());
 		const [resource1, resource2] = resources;
 		const resourceName = resource1.resourceName.toLocaleLowerCase();
-		
+
 		expect(app.hasRoute({ url: `/${urlPrefix}/${resourceName}`, method: 'POST' })).toBeTruthy();
 		expect(app.hasRoute({ method: 'GET', url: `/${urlPrefix}/${resourceName}/:id` })).toBeTruthy();
 		expect(app.hasRoute({ url: `/${urlPrefix}/${resourceName}`, method: 'PUT' })).toBeTruthy();

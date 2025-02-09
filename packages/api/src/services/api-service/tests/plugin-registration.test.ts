@@ -2,6 +2,7 @@ import { buildApp } from '~/app.js';
 import { createService } from './shared.js';
 import type { FastifyInstance } from 'fastify';
 import { testServicePlugin, routeMatchHookMock } from './plugins/service-plugin.js';
+import Fastify from 'fastify';
 
 describe('plugin registration', () => {
 	let cleanupApp: () => Promise<void>;
@@ -9,7 +10,7 @@ describe('plugin registration', () => {
 	beforeAll(async () => {
 		process.env.PLUGIN_FOLDER = `${import.meta.dirname}/plugins/service-plugin.js`;
 		const { service, resources, cleanup } = await createService();
-		app = await buildApp();
+		app = await buildApp(Fastify());
 		cleanupApp = cleanup;
 	});
 	afterAll(async () => {

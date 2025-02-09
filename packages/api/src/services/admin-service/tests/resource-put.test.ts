@@ -10,6 +10,7 @@ import {
 } from '~/test-config/fixtures.js';
 import type { Resource, Service } from '~/db/pg/index.js';
 import { truncateTables } from '~/test-config/shared.js';
+import Fastify from 'fastify';
 
 describe('Put Resource', () => {
 	let app: FastifyInstance;
@@ -24,7 +25,7 @@ describe('Put Resource', () => {
 		service = (
 			await sql<Service[]>`insert into services ${sql(NewServiceFixture.create())} returning *`
 		)[0];
-		app = await buildApp();
+		app = await buildApp(Fastify());
 	});
 	afterAll(async () => {
 		await sql.end();
@@ -38,7 +39,8 @@ describe('Put Resource', () => {
 			// 	}
 			// })
 			.build();
-		const resource = (await sql`INSERT INTO resources ${sql(resourceFixture)} RETURNING *`)[0];
+		// @ts-ignore
+		const [resource] = await sql`INSERT INTO resources ${sql(resourceFixture)} RETURNING *`;
 		resource.title = 'new title';
 
 		const response = await app.inject({
@@ -52,10 +54,10 @@ describe('Put Resource', () => {
 	});
 	it('should return 404 if service not found', async () => {
 		const resourceFixture = ResourceFixtureBuilder({ serviceId: service.id }).build();
-		const resourceInsert = await sql<
-			Resource[]
-		>`INSERT INTO resources ${sql(resourceFixture)} RETURNING *`;
-		
+
+		// @ts-ignore
+		const resourceInsert = await sql<Resource[]>`INSERT INTO resources ${sql(resourceFixture)} RETURNING *`; // biome-ignore format: oneline
+
 		const resource = resourceInsert[0];
 
 		resource.id = 'invalid-id';

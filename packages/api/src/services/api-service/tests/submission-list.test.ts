@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import type { Sql } from 'postgres';
 import type { Resource } from '~/db/pg/index.js';
 import pluralize from 'pluralize';
+import Fastify from 'fastify';
 
 describe('api submission list', async () => {
 	let app: FastifyInstance;
@@ -19,7 +20,7 @@ describe('api submission list', async () => {
 		[resource1, resource2] = resources;
 		listEndpont = pluralize(resource1.resourceName.toLocaleLowerCase());
 		cleanupInit = cleanup;
-		app = await buildApp();
+		app = await buildApp(Fastify());
 		await app.inject({
 			method: 'POST',
 			url: `/test/${resource1.resourceName.toLocaleLowerCase()}`,

@@ -1,9 +1,9 @@
 import type { FastifyInstance, FastifyPluginOptions } from 'fastify';
-import { registerPlugins } from '../../plugin-registraion/register-plugins.js';
-import apiPlugin from '../../plugin-registraion/api-plugin.js';
-import servicePlugin from '../../plugin-registraion/service-plugin.js';
-import { resourcePlugin } from '../../plugin-registraion/resource-plugin.js';
-import routePlugin from '../../plugin-registraion/route-plugin.js';
+import registerPlugins from '../../plugin-registration/register-plugins.js';
+import apiPlugin from '../../plugin-registration/api-plugin.js';
+import servicePlugin from '../../plugin-registration/service-plugin.js';
+import resourcePlugin from '../../plugin-registration/resource-plugin.js';
+import routePlugin from '../../plugin-registration/route-plugin.js';
 import { vi } from 'vitest';
 
 const testApiPlugin = apiPlugin({
