@@ -9,7 +9,7 @@ const generateServices = (app: FastifyInstance) => async (service: ServiceWithRe
 	if (service.urlPrefix) {
 		opts.prefix = `/${service.urlPrefix}`;
 	}
-	await app.pluginRegistry.registerServicePlugins(app, service.name);
+	await app.pluginRegistry.registerServicePlugins(service.name, app, opts);
 	app.log.info(opts, 'service options');
 
 	return app.register(generateServiceRoutes(service), opts);

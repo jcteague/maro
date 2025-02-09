@@ -3,6 +3,7 @@ import type {
 	FastifyInstance,
 	FastifyPluginOptions,
 	HTTPMethods,
+	RegisterOptions,
 	RouteShorthandOptions,
 } from 'fastify';
 import type {
@@ -62,12 +63,18 @@ export class PluginRegistry {
 	 * @param serviceName - The name of the service for which the plugins should be registered.
 	 * @returns A promise that resolves when all applicable plugins have been registered.
 	 */
-	async registerServicePlugins(app: FastifyInstance, serviceName: string) {
+	async registerServicePlugins(
+		serviceName: string,
+		app: FastifyInstance,
+		serviceOptions?: RegisterOptions,
+	) {
 		const servicePlugins = (this.plugins.get('Service') ?? []) as ServicePluginDefinition[];
 
 		const applicablePlugins = servicePlugins.filter(appliesToService(serviceName));
 		this.logger.trace({ applicablePlugins, serviceName }, 'service plugins');
-		for (const { initialize, options, pluginName } of applicablePlugins) {
+		for (const { initialize, options: pluginOptions, pluginName } of applicablePlugins) {
+			const options = { ...serviceOptions, ...pluginOptions };
+			console.log('*** options', options);
 			initialize[Symbol.for('fastify.display-name')] = pluginName;
 			this.logger.debug(`registering service plugin: ${pluginName}`);
 			await app.register(initialize, options || {});
