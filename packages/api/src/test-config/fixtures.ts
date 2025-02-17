@@ -7,15 +7,10 @@ import type {
 	NewService,
 	ResourceReference,
 	ServiceSettings,
-	ContentSecurityPolicyOptions,
 } from '~/db/pg/index.js';
 import { Xid } from 'xid-ts';
 
-export const ContentSecurityPolicyFixture = defineFixture<ContentSecurityPolicyOptions>(t => {});
-
-export const ServiceSettingsFixture = defineFixture<ServiceSettings>(t => {
-	t.contentSecurityPolicy?.fromFixture(ContentSecurityPolicyFixture);
-});
+export const ServiceSettingsFixture = defineFixture<ServiceSettings>(t => {});
 
 export const NewServiceFixture = defineFixture<NewService>(t => {
 	t.name.asString();

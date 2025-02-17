@@ -2,7 +2,7 @@ import z from 'zod';
 import { resources, type schema, services, type submissionTableColumns } from './schema.js';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-import { type jsonSchema, propertiesSchema } from './resource-property-schema.js';
+import { type jsonSchema, type JsonSchema, propertiesSchema } from './resource-property-schema.js';
 import { serviceSettingsSchema } from './service-settings-schema.js';
 
 const referenceType = z.union([
@@ -17,8 +17,6 @@ const resourceReference = z.object({
 	referenceType: referenceType,
 	routeName: z.string(),
 });
-
-
 
 export const serviceInsertSchema = createInsertSchema(services, {
 	settings: serviceSettingsSchema.optional(),
@@ -35,7 +33,7 @@ export const resourceSelectSchema = createSelectSchema(resources, {
 	resourceSchema: propertiesSchema,
 	references: z.record(z.string(), resourceReference).optional(),
 });
-
+export type { JsonSchema };
 export type Database = PostgresJsDatabase<typeof schema>;
 export type ServiceSettings = z.infer<typeof serviceSettingsSchema>;
 export type Service = z.infer<typeof serviceInsertSchema>;
