@@ -7,6 +7,17 @@ export const contentSecurityPolicySchema = z.object({
 	reportOnly: z.boolean().optional(),
 });
 
+const corsOptionsSchema = z.object({
+	origin: z.union([z.string(), z.array(z.string()), z.boolean(), z.function().returns(z.boolean())]).optional(),
+	methods: z.union([z.string(), z.array(z.string())]).optional(),
+	allowedHeaders: z.union([z.string(), z.array(z.string())]).optional(),
+	exposedHeaders: z.union([z.string(), z.array(z.string())]).optional(),
+	credentials: z.boolean().optional(),
+	maxAge: z.number().optional(),
+	preflightContinue: z.boolean().optional(),
+	optionsSuccessStatus: z.number().optional(),
+});
+
 export const serviceSettingsSchema = z.object({
 	contentSecurityPolicy: contentSecurityPolicySchema.optional(),
 	dnsPrefetchControl: z.boolean().optional(),
@@ -59,4 +70,5 @@ export const serviceSettingsSchema = z.object({
 		})
 		.optional(),
 	originAgentCluster: z.boolean().optional(),
+	cors: corsOptionsSchema.optional(),
 });

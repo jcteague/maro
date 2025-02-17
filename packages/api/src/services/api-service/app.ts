@@ -4,11 +4,13 @@ import type { ServiceSettings, ServiceWithResources } from '~/db/pg/index.js';
 import { generateServiceRoutes } from './routes/api-routes.js';
 import { loadPlugins } from './plugin-registration/load-plugins.js';
 import helmet from '@fastify/helmet';
+import cors from '@fastify/cors';
 
 export default async function apiApp(app: FastifyInstance, opts: FastifyPluginOptions) {
 	app.log.trace('Registering api service');
 	await loadPlugins(app);
 	const services = await app.serviceRepository.getServicesWithResources();
+
 	app.log.trace(services, 'services');
 	await Promise.all(services.map(generateServices(app)));
 	await app.pluginRegistry.registerAPIPlugins(app);
@@ -22,6 +24,7 @@ const setIfExists = <T>(obj: T, ...tuples: [keyof T, T[keyof T]][]) => {
 		}
 	}
 };
+
 async function registerHelmetPlugin(settings: ServiceSettings, app: FastifyInstance) {
 	const helmetSettings: Record<string, unknown> = {
 		contentSecurityPolicy: settings.contentSecurityPolicy ?? { useDefaults: true },
@@ -42,10 +45,28 @@ async function registerHelmetPlugin(settings: ServiceSettings, app: FastifyInsta
 		['crossOriginEmbedderPolicy', settings.crossOriginEmbedderPolicy],
 		['crossOriginOpenerPolicy', settings.crossOriginOpenerPolicy],
 		['crossOriginResourcePolicy', settings.crossOriginResourcePolicy],
-		['originAgentCluster', settings.originAgentCluster]
+		['originAgentCluster', settings.originAgentCluster],
 	);
-
+	app.log.trace(helmetSettings, 'helmet settings');
 	await app.register(helmet, helmetSettings);
+}
+
+async function registerCorsPlugin(settings: ServiceSettings, app: FastifyInstance) {
+	const corsSettings: Record<string, unknown> = {};
+
+	setIfExists(
+		corsSettings,
+		['origin', settings.cors?.origin],
+		['methods', settings.cors?.methods],
+		['allowedHeaders', settings.cors?.allowedHeaders],
+		['exposedHeaders', settings.cors?.exposedHeaders],
+		['credentials', settings.cors?.credentials],
+		['maxAge', settings.cors?.maxAge],
+		['preflightContinue', settings.cors?.preflightContinue],
+		['optionsSuccessStatus', settings.cors?.optionsSuccessStatus],
+	);
+	app.log.trace(corsSettings, 'cors settings');
+	await app.register(cors, corsSettings);
 }
 
 const generateServices = (app: FastifyInstance) => async (service: ServiceWithResources) => {
@@ -55,6 +76,7 @@ const generateServices = (app: FastifyInstance) => async (service: ServiceWithRe
 	}
 	const settings = service.settings ?? {};
 	await registerHelmetPlugin(settings, app);
+	await registerCorsPlugin(settings, app);
 	await app.pluginRegistry.registerServicePlugins(service.name, app, opts);
 	app.log.info(opts, 'service options');
 
