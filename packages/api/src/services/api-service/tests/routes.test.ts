@@ -5,7 +5,7 @@ import { inject } from 'vitest';
 
 import { NewServiceFixture, ResourceFixtureBuilder } from '~/test-config/fixtures.js';
 import type { Resource } from '~/db/pg/index.js';
-import { truncateTables } from '~/test-config/shared.js';
+
 import { createService, createTaskService } from './shared.js';
 const urlPrefix = 'test';
 import pluralize from 'pluralize';
@@ -19,7 +19,7 @@ describe('api routes', () => {
 		const dbConfig = inject('pgConfig');
 		dbConfig.database = process.env.DB_DATABASE_NAME;
 		sql = postgres({ ...dbConfig, port: Number(dbConfig.port), transform: postgres.camel });
-		const { resources: createdResources, cleanup } = await createService(urlPrefix);
+		const { resources: createdResources, cleanup } = await createService({ urlPrefix });
 		cleanupService = cleanup;
 		resources = createdResources;
 		app = await buildApp(Fastify());

@@ -1,7 +1,11 @@
 import { name, relations, type SQL, sql } from 'drizzle-orm';
 import { pgTable, text, varchar, timestamp, jsonb, customType } from 'drizzle-orm/pg-core';
-import type { ResourceSchema, ResourceReference } from './index.js';
+import type { ResourceSchema, ResourceReference, ServiceSettings } from './index.js';
+import type {} from '@fastify/helmet';
+
 import z from 'zod';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { C } from 'vitest/dist/chunks/environment.LoooBwUu.js';
 
 const xid = customType<{ data: string; notNull: true; default: true }>({
 	dataType() {
@@ -23,6 +27,7 @@ export const services = pgTable('services', {
 	id: primaryKeyField(),
 	name: text('name').notNull(),
 	urlPrefix: text('url_prefix'),
+	settings: jsonb('service_settings').$type<ServiceSettings>(),
 });
 
 export const resources = pgTable('resources', {

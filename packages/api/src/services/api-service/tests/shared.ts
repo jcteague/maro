@@ -1,18 +1,21 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import fp from 'fastify-plugin';
 import fastifyEnv from '@fastify/env';
-import type { Resource } from '~/db/pg/index.js';
+import type { Resource, ServiceSettings } from '~/db/pg/index.js';
 import { NewServiceFixture, ResourceFixtureBuilder } from '~/test-config/fixtures.js';
 import adminService from '~/services/admin-service/app.js';
 import dbPlugin from '~/plugins/database-plugin.js';
 import { envSchema } from '~/env.js';
 
-export async function createService(urlPrefix = 'test') {
+export async function createService({
+	urlPrefix = 'test',
+	settings,
+}: { urlPrefix?: string; settings?: ServiceSettings } = {}) {
 	const adminApp = Fastify();
 	await adminApp.register(fastifyEnv, { schema: envSchema, dotenv: true });
 	await adminApp.register(dbPlugin);
 
-	const service = NewServiceFixture.create({ name: 'api', urlPrefix });
+	const service = NewServiceFixture.create({ name: 'api', urlPrefix, settings });
 	try {
 		await adminApp.register(fp(adminService));
 		const response = await adminApp.inject({ method: 'POST', url: '/service', payload: service });

@@ -9,7 +9,6 @@ import {
 	ResourceFixtureBuilder,
 } from '~/test-config/fixtures.js';
 import { schema } from '~/db/pg/schema.js';
-import { truncateTables } from '~/test-config/shared.js';
 import type { Resource } from '~/db/pg/index.js';
 import Fastify from 'fastify';
 
@@ -22,7 +21,7 @@ describe('Get Resource', () => {
 		dbConfig.database = process.env.DB_DATABASE_NAME;
 		sql = postgres({ ...dbConfig, port: Number(dbConfig.port), transform: postgres.camel });
 		const serviceInsert =
-			await sql`INSERT INTO services ${sql(NewServiceFixture.create())} RETURNING *`;
+			await sql`INSERT INTO services ${sql(NewServiceFixture.create(), 'name', 'urlPrefix')} RETURNING *`;
 		serviceId = serviceInsert[0].id;
 		app = await buildApp(Fastify());
 	});
@@ -46,13 +45,11 @@ describe('Get Resource', () => {
 		// @ts-ignore
 		const [newResource] = await sql`INSERT INTO resources ${sql(resource)} RETURNING *`;
 		const url = `/resource/${newResource.id}`;
-		console.log({ newResource });
 
 		const response = await app.inject({
 			method: 'GET',
 			url,
 		});
-		console.log('insert response', response);
 
 		expect(response.statusCode).toBe(200);
 	});

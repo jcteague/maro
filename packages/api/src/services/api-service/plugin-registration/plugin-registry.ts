@@ -118,12 +118,11 @@ export class PluginRegistry {
 		method: RouteMethods,
 		route: string,
 	) {
-		console.log('*** registering route plugins');
 		const routePlugins = (this.plugins.get('Route') ?? []) as RoutePluginDefinition[];
 		const applicablePlugins = routePlugins.filter(
 			matchingRouteFunctions(method, route, serviceName, resourceName),
 		);
-		console.log('route plugins', routePlugins);
+
 		this.logger.trace(routePlugins, 'route plugins');
 		for (const { initialize, options, pluginName } of applicablePlugins) {
 			initialize[Symbol.for('fastify.display-name')] = pluginName;

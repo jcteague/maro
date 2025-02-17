@@ -3,7 +3,7 @@ import { buildApp } from '~/app.js';
 import postgres, { type Sql } from 'postgres';
 import { inject } from 'vitest';
 import { NewServiceFixture } from '~/test-config/fixtures.js';
-import { truncateTables } from '~/test-config/shared.js';
+
 
 describe('Delete Service', () => {
 	let app: FastifyInstance;
@@ -21,7 +21,7 @@ describe('Delete Service', () => {
 
 	it.skip('should delete an existing service', async () => {
 		const service = NewServiceFixture.create();
-		const insert = await sql`INSERT INTO services ${sql(service)} RETURNING *`;
+		const insert = await sql`INSERT INTO services ${sql(service, 'name')} RETURNING *`;
 		const response = await app.inject({
 			method: 'DELETE',
 			url: `/service/${insert[0].id}`,

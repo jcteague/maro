@@ -2,7 +2,6 @@ import { buildApp } from '~/app.js';
 import { NewServiceFixture } from '~/test-config/fixtures.js';
 import { inject } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import { truncateTables } from '~/test-config/shared.js';
 import postgres, { type Sql } from 'postgres';
 import Fastify from 'fastify';
 

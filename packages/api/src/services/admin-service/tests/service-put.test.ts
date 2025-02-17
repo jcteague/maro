@@ -4,7 +4,6 @@ import postgres, { type Sql } from 'postgres';
 import { inject } from 'vitest';
 import { NewServiceFixture } from '~/test-config/fixtures.js';
 import type { Service } from '~/db/pg/index.js';
-import { truncateTables } from '~/test-config/shared.js';
 
 describe('Put Service', () => {
 	let app: FastifyInstance;
@@ -22,7 +21,7 @@ describe('Put Service', () => {
 	});
 	it('should update the service', async () => {
 		const serviceInsert =
-			await sql`INSERT INTO services ${sql(NewServiceFixture.create())} RETURNING *`;
+			await sql`INSERT INTO services ${sql(NewServiceFixture.create(), 'name')} RETURNING *`;
 
 		service = serviceInsert[0] as Service;
 
@@ -37,7 +36,7 @@ describe('Put Service', () => {
 	});
 	it('should return 404 if service not found', async () => {
 		const serviceInsert =
-			await sql`INSERT INTO services ${sql(NewServiceFixture.create())} RETURNING *`;
+			await sql`INSERT INTO services ${sql(NewServiceFixture.create(), 'name')} RETURNING *`;
 
 		service = serviceInsert[0] as Service;
 		service.id = 'invalid-id';
@@ -47,6 +46,8 @@ describe('Put Service', () => {
 			url: '/service',
 			body: { ...service, urlPrefix: 'new-prefix' },
 		});
+		console.log(response.body);
+
 		expect(response.statusCode).toBe(404);
 	});
 });

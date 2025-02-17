@@ -9,7 +9,7 @@ import {
 	ResourceFixtureBuilder,
 } from '~/test-config/fixtures.js';
 import type { Resource, Service } from '~/db/pg/index.js';
-import { truncateTables } from '~/test-config/shared.js';
+
 import Fastify from 'fastify';
 
 describe('Put Resource', () => {
@@ -22,9 +22,9 @@ describe('Put Resource', () => {
 		const dbConfig = inject('pgConfig');
 		dbConfig.database = process.env.DB_DATABASE_NAME;
 		sql = postgres({ ...dbConfig, port: Number(dbConfig.port), transform: postgres.camel });
-		service = (
-			await sql<Service[]>`insert into services ${sql(NewServiceFixture.create())} returning *`
-		)[0];
+		const insert =
+			await sql`insert into services ${sql(NewServiceFixture.create(), 'name', 'urlPrefix')} returning *`;
+		service = insert[0] as Service;
 		app = await buildApp(Fastify());
 	});
 	afterAll(async () => {

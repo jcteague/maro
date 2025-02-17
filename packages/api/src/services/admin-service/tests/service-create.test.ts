@@ -3,7 +3,6 @@ import { buildApp } from '~/app.js';
 import postgres, { type Sql } from 'postgres';
 import { inject } from 'vitest';
 import { NewServiceFixture } from '~/test-config/fixtures.js';
-import { truncateTables } from '~/test-config/shared.js';
 
 describe('Create Service', () => {
 	let app: FastifyInstance;

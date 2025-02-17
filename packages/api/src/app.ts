@@ -34,7 +34,6 @@ function getLoggerOptions() {
 	return { level: process.env.LOG_LEVEL ?? 'silent' };
 }
 
-
 export const buildApp = async (app: FastifyInstance) => {
 	await app.register(fastifyEnv, { schema: envSchema, dotenv: true });
 
@@ -45,8 +44,6 @@ export const buildApp = async (app: FastifyInstance) => {
 	});
 	await app.register(fp(apiApp));
 	await app.register(fp(adminApp));
-	console.log(app.config); // or fastify[options.confKey]
-	console.log(app.getEnvs());
 
 	return app;
 };

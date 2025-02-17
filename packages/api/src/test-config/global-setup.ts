@@ -18,7 +18,6 @@ declare module 'vitest' {
 let pgContainer: StartedPostgreSqlContainer;
 
 export default async function setup({ provide }) {
-	
 	console.log('setup: setting up postgres container');
 	pgContainer = await new PostgreSqlContainer().start();
 	process.env.DB_HOST = pgContainer.getHost();
@@ -28,7 +27,7 @@ export default async function setup({ provide }) {
 	process.env.DB_NAME = pgContainer.getDatabase();
 	process.env.DB_DATABASE_NAME = 'test';
 	process.env.LOG_LEVEL = 'trace';
-	console.log('connection string', pgContainer.getConnectionUri());
+	// console.log('connection string', pgContainer.getConnectionUri());
 
 	console.log('setup: migrating');
 	const config = {

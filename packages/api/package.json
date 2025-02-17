@@ -9,13 +9,11 @@
 			"types": "./dist/index.d.ts",
 			"import": "./dist/index.js"
 		},
-
 		"./plugin-registration": {
 			"import": "./dist/services/api-service/plugin-registration/index.js",
 			"types": "./dist/services/api-service/plugin-registration/index.d.ts"
 		}
 	},
-
 	"scripts": {
 		"build": "tsc && tsc-alias",
 		"dev": "tsc && (concurrently \"tsc -w\" \"tsc-alias -w\")",
@@ -25,7 +23,6 @@
 		"db:migrate": "drizzle-kit migrate  --config ./src/db/pg/drizzle.config.ts",
 		"db:push": "drizzle-kit push  --config ./src/db/pg/drizzle.config.ts"
 	},
-
 	"keywords": [],
 	"author": "",
 	"license": "ISC",
@@ -34,6 +31,7 @@
 		"@fastify/cors": "^10.0.1",
 		"@fastify/env": "^5.0.1",
 		"@fastify/helmet": "^12.0.1",
+		"@fastify/rate-limit": "^10.2.2",
 		"@fastify/sensible": "^6.0.1",
 		"close-with-grace": "^2.1.0",
 		"drizzle-orm": "^0.33.0",
@@ -62,6 +60,7 @@
 		"ley": "^0.8.1",
 		"tsx": "^4.19.2",
 		"vite-tsconfig-paths": "^5.1.3",
-		"vitest": "^2.1.4"
+		"vitest": "^2.1.4",
+		"zod-to-json-schema": "^3.24.1"
 	}
 }

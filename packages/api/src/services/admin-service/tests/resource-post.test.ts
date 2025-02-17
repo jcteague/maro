@@ -5,7 +5,7 @@ import { inject } from 'vitest';
 import { buildApp } from '~/app.js';
 import type { Resource, Service } from '~/db/pg/index.js';
 import { NewServiceFixture, ResourceFixtureBuilder } from '~/test-config/fixtures.js';
-import { truncateTables } from '~/test-config/shared.js';
+
 import Fastify from 'fastify';
 const createResourceFixture = (sql: Sql) => {};
 
@@ -19,9 +19,9 @@ describe('Create Resource', () => {
 		dbConfig.database = process.env.DB_DATABASE_NAME;
 		sql = postgres({ ...dbConfig, port: Number(dbConfig.port), transform: postgres.camel });
 
-		[service] = await sql<
-			Service[]
-		>`insert into services ${sql(NewServiceFixture.create())} returning *`;
+		const result =
+			await sql`insert into services ${sql(NewServiceFixture.create(), 'name')} returning *`;
+		service = result[0] as Service;
 
 		app = await buildApp(Fastify());
 	});
