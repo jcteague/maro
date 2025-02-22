@@ -11,7 +11,7 @@ interface ExtendedSuite extends Suite {
 interface ExtendedFile extends File {
 	dbName?: string;
 }
-let pgContainer: StartedPostgreSqlContainer;
+
 beforeAll(async (context: ExtendedSuite | ExtendedFile) => {
 	const dbName = `test_${new Xid().toString()}`;
 	process.env.DB_DATABASE_NAME = dbName;
@@ -19,6 +19,7 @@ beforeAll(async (context: ExtendedSuite | ExtendedFile) => {
 	const dbConfig = inject('pgConfig');
 
 	const connection = inject('pgConnectionUri');
+
 	const sql = postgres(connection);
 	await sql`CREATE DATABASE ${sql(dbName)}`.simple();
 	await runMigrations(dbName, dbConfig);

@@ -17,6 +17,20 @@ export default async function apiApp(app: FastifyInstance, opts: FastifyPluginOp
 	console.log(app.printRoutes());
 }
 
+const generateServices = (app: FastifyInstance) => async (service: ServiceWithResources) => {
+	const opts: RegisterOptions = {};
+	if (service.urlPrefix) {
+		opts.prefix = `/${service.urlPrefix}`;
+	}
+	const settings = service.settings ?? {};
+	await registerHelmetPlugin(settings, app);
+	await registerCorsPlugin(settings, app);
+	await app.pluginRegistry.registerServicePlugins(service.name, app, opts);
+	app.log.info(opts, 'service options');
+
+	return app.register(generateServiceRoutes(service), opts);
+};
+
 const setIfExists = <T>(obj: T, ...tuples: [keyof T, T[keyof T]][]) => {
 	for (const [key, value] of tuples) {
 		if (value !== undefined) {
@@ -68,17 +82,3 @@ async function registerCorsPlugin(settings: ServiceSettings, app: FastifyInstanc
 	app.log.trace(corsSettings, 'cors settings');
 	await app.register(cors, corsSettings);
 }
-
-const generateServices = (app: FastifyInstance) => async (service: ServiceWithResources) => {
-	const opts: RegisterOptions = {};
-	if (service.urlPrefix) {
-		opts.prefix = `/${service.urlPrefix}`;
-	}
-	const settings = service.settings ?? {};
-	await registerHelmetPlugin(settings, app);
-	await registerCorsPlugin(settings, app);
-	await app.pluginRegistry.registerServicePlugins(service.name, app, opts);
-	app.log.info(opts, 'service options');
-
-	return app.register(generateServiceRoutes(service), opts);
-};
