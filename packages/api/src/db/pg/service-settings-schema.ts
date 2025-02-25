@@ -6,9 +6,10 @@ export const contentSecurityPolicySchema = z.object({
 	directives: z.record(z.string(), cspDirectiveSchema).optional(),
 	reportOnly: z.boolean().optional(),
 });
-
 const corsOptionsSchema = z.object({
-	origin: z.union([z.string(), z.array(z.string()), z.boolean(), z.function().returns(z.boolean())]).optional(),
+	origin: z
+		.union([z.string(), z.array(z.string()), z.boolean(), z.function().returns(z.boolean())])
+		.optional(),
 	methods: z.union([z.string(), z.array(z.string())]).optional(),
 	allowedHeaders: z.union([z.string(), z.array(z.string())]).optional(),
 	exposedHeaders: z.union([z.string(), z.array(z.string())]).optional(),
