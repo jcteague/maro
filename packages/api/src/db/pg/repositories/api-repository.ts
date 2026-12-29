@@ -9,6 +9,7 @@ import type {
 	NewSubmission,
 	Submission,
 	SubmissionResponse,
+	SubmissionUpdate,
 } from '~/types/service-response.js';
 import { mapSubmissionData } from '~/db/shared/map-submission-data.js';
 
@@ -59,8 +60,10 @@ class ApiRepository {
 		this.logger.trace(insertResponse, 'insert response');
 		return successResponse(insertResponse.id as string);
 	}
-	async updateSubmissioData(data: Submission): SubmissionRepositoryResponse<Submission> {
-		const { id, ...updateData } = data;
+	async updateSubmission({
+		id,
+		...updateData
+	}: SubmissionUpdate): SubmissionRepositoryResponse<SubmissionResponse> {
 		this.logger.debug('updating submission');
 		const columns = getTableColumns(this.tableSchema);
 		const [updatedData] = (await this.db
@@ -72,7 +75,7 @@ class ApiRepository {
 		if (!updatedData) {
 			return errorResponse(ErrorCodes.NOT_FOUND);
 		}
-		return successResponse(updatedData);
+		return successResponse(mapSubmissionData([updatedData])[0]);
 	}
 
 	async getSubmission(id: string): SubmissionRepositoryResponse<SubmissionResponse> {

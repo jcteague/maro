@@ -12,6 +12,7 @@ export type Submission = {
 	updatedAt: Date;
 };
 export type NewSubmission = Omit<Submission, 'id'>;
+export type SubmissionUpdate = Pick<Submission, 'id' | 'data' | 'updatedAt'>;
 
 export type SubmissionResponse = {
 	data: {
