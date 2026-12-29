@@ -57,8 +57,7 @@ export const submissionPutSchema = (resource: Resource) => {
 	const body = structuredClone(submissionBodySchema(resource));
 	body.properties = body.properties || {};
 	body.properties.id = { type: 'string' }; // = { ...body.properties, id: { type: 'string' } };
-	body.required?.push('id');
-	
+	body.required = [...(body.required ?? []), 'id'];
 
 	return {
 		body,
